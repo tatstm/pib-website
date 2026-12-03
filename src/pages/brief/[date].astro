@@ -1,0 +1,90 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import BriefItem from '../../components/BriefItem.astro';
+import { getBriefs } from '../../lib/content';
+import { longDate, isoDate } from '../../lib/dates';
+import { href } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const briefs = await getBriefs();
+  return briefs.map((brief, i) => ({
+    params: { date: brief.id },
+    props: { brief, newer: briefs[i - 1], older: briefs[i + 1] },
+  }));
+}
+const { brief, newer, older } = Astro.props;
+const b = brief.data;
+const title = `Weekly Brief: ${longDate(b.date)}`;
+---
+
+<Base title={title} description={b.items.map((i) => i.headline).join(' · ').slice(0, 200)} section="brief" ogType="article">
+  <article class="wrap wrap--reading">
+    <header class="page-head">
+      <p class="meta"><a href={href('/brief/')}>Weekly Brief</a></p>
+      <h1>Week of <time datetime={isoDate(b.date)}>{longDate(b.date)}</time></h1>
+    </header>
+    <ol class="items">
+      {b.items.map((item) => <li><BriefItem item={item} heading="h2" /></li>)}
+    </ol>
+    {
+      b.meme && (
+        <figure class="meme">
+          <figcaption class="meme-title">Meme of the week</figcaption>
+          <Image src={b.meme.image} alt={b.meme.alt} width={720} densities={[1, 2]} />
+          {b.meme.credit && <p class="meta">Credit: {b.meme.credit}</p>}
+        </figure>
+      )
+    }
+    {
+      (newer || older) && (
+        <nav class="pager" aria-label="Other briefs">
+          {older ? <a href={href(`/brief/${older.id}/`)}>← Previous brief</a> : <span />}
+          {newer && <a href={href(`/brief/${newer.id}/`)}>Next brief →</a>}
+        </nav>
+      )
+    }
+  </article>
+</Base>
+
+<style>
+  .page-head h1 {
+    margin-top: var(--space-2);
+  }
+  .items {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .items li {
+    padding-block: var(--space-4);
+    border-top: 1px solid var(--pib-line);
+  }
+  .meme {
+    margin: var(--space-4) 0 0;
+    padding: var(--space-4);
+    background: var(--pib-cream);
+    border-radius: var(--radius);
+    display: grid;
+    gap: var(--space-3);
+  }
+  .meme-title {
+    font-weight: 600;
+    color: var(--pib-navy);
+  }
+  .meme img {
+    border-radius: var(--radius);
+  }
+  .pager {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--pib-line);
+    font-weight: 600;
+  }
+  .pager a {
+    padding-block: var(--space-2);
+  }
+</style>

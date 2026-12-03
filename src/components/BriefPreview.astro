@@ -1,0 +1,49 @@
+---
+import BriefItem from './BriefItem.astro';
+import SectionTitle from './SectionTitle.astro';
+import type { Brief } from '../lib/content';
+import { longDate, isoDate } from '../lib/dates';
+import { href } from '../lib/site';
+
+interface Props {
+  brief: Brief;
+}
+const { brief } = Astro.props;
+const items = brief.data.items.slice(0, 3);
+const more = brief.data.items.length - items.length;
+---
+
+<section class="brief-preview" id="brief">
+  <div class="wrap wrap--reading">
+    <SectionTitle title="This week's brief" />
+    <p class="meta">Week of <time datetime={isoDate(brief.data.date)}>{longDate(brief.data.date)}</time></p>
+    <ol>
+      {items.map((item) => <li><BriefItem item={item} /></li>)}
+    </ol>
+    <a class="button" href={href(`/brief/${brief.id}/`)}>Read the full brief{more > 0 && ` (${more} more)`}</a>
+  </div>
+</section>
+
+<style>
+  .brief-preview {
+    background: var(--pib-cream);
+    padding-block: var(--space-5);
+  }
+  .brief-preview :global(.section-title) {
+    margin-bottom: var(--space-2);
+  }
+  ol {
+    list-style: none;
+    margin: var(--space-4) 0;
+    padding: 0;
+  }
+  li + li {
+    margin-top: var(--space-4);
+    padding-top: var(--space-4);
+    border-top: 1px solid rgb(35 50 84 / 0.15);
+  }
+  /* Tags sit on cream here, so give them a white pill. */
+  ol :global(.tag) {
+    background: var(--pib-white);
+  }
+</style>

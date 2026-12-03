@@ -1,0 +1,37 @@
+/* Design tokens. Change colours, type and spacing here and nowhere else. */
+:root {
+  --pib-navy: #233254;
+  --pib-ink: #1f2430;
+  --pib-muted: #5b6475;
+  --pib-gold: #fbbd24;
+  --pib-orange: #f2a034;
+  --pib-cream: #fff6e5;
+  --pib-line: #e5e7eb;
+  --pib-white: #ffffff;
+
+  --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --text-small: 0.875rem; /* 14 */
+  --text-body: 1.0625rem; /* 17 */
+  --text-h3: 1.25rem; /* 20 */
+  --text-h2: 1.625rem; /* 26 */
+  --text-h1: 2.125rem; /* 34 */
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 40px;
+  --space-6: 64px;
+
+  --radius: 8px;
+  --width-reading: 720px;
+  --width-index: 1080px;
+}
+
+@media (min-width: 900px) {
+  :root {
+    --text-h1: 2.75rem; /* 44 */
+  }
+}

@@ -1,0 +1,85 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import SectionTitle from '../components/SectionTitle.astro';
+import BriefPreview from '../components/BriefPreview.astro';
+import EventCard from '../components/EventCard.astro';
+import PostCard from '../components/PostCard.astro';
+import logo from '../assets/brand/pib-logo.png';
+import { getBriefs, getEvents, getPosts } from '../lib/content';
+import { site, href } from '../lib/site';
+
+const [latestBrief] = await getBriefs();
+const upcoming = (await getEvents()).upcoming.slice(0, 2);
+const posts = (await getPosts()).slice(0, 3);
+---
+
+<Base>
+  <section class="intro">
+    <div class="wrap wrap--reading">
+      <Image src={logo} alt="Public Issues Board" width={280} densities={[1, 2]} loading="eager" />
+      <h1>{site.mission}</h1>
+      <div class="button-row">
+        <a class="button" href={latestBrief ? href(`/brief/${latestBrief.id}/`) : href('/brief/')}>Read this week's brief</a>
+        <a class="button button--quiet" href={href('/get-involved/')}>Suggest a speaker</a>
+      </div>
+    </div>
+  </section>
+
+  {latestBrief && <BriefPreview brief={latestBrief} />}
+
+  {
+    upcoming.length > 0 && (
+      <section class="section">
+        <div class="wrap">
+          <SectionTitle title="Coming up" seeAll={{ href: href('/events/'), label: 'All events' }} />
+          <ul class="grid two">
+            {upcoming.map((event) => <li><EventCard event={event} /></li>)}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    posts.length > 0 && (
+      <section class="section">
+        <div class="wrap">
+          <SectionTitle title="Latest posts" seeAll={{ href: href('/posts/'), label: 'All posts' }} />
+          <ul class="grid">
+            {posts.map((post) => <li><PostCard post={post} /></li>)}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section">
+    <div class="wrap wrap--reading">
+      <SectionTitle title="Get involved" />
+      <p>
+        Tell us what you thought of an event, or suggest a speaker or topic. <a href={href('/get-involved/')}>Open the form</a>{site.instagramUrl && <>, or follow <a href={site.instagramUrl} rel="noopener">PIB on Instagram</a></>}.
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .intro {
+    padding-block: var(--space-5);
+  }
+  .intro .wrap {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: start;
+  }
+  .intro img {
+    width: min(280px, 70%);
+    height: auto;
+  }
+  @media (min-width: 960px) {
+    .grid.two {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>

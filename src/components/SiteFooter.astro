@@ -1,0 +1,70 @@
+---
+import { Image } from 'astro:assets';
+import mark from '../assets/brand/pib-mark.png';
+import { site, href } from '../lib/site';
+---
+
+<footer class="site-footer">
+  <div class="wrap inner">
+    <div class="id">
+      <span class="chip"><Image src={mark} alt="" height={28} densities={[1, 2, 3]} /></span>
+      <p><strong>{site.name}</strong> · {site.school}</p>
+    </div>
+    <ul>
+      {site.instagramUrl && <li><a href={site.instagramUrl} rel="noopener">Instagram</a></li>}
+      {site.email && <li><a href={`mailto:${site.email}`}>{site.email}</a></li>}
+      <li><a href={href('/brief/rss.xml')}>Brief RSS</a></li>
+    </ul>
+    <p class="line">{site.footerLine}</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--pib-navy);
+    color: var(--pib-white);
+    margin-top: var(--space-6);
+    font-size: var(--text-small);
+  }
+  .inner {
+    padding-block: var(--space-5);
+    display: grid;
+    gap: var(--space-3);
+  }
+  .id {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    font-size: var(--text-body);
+  }
+  /* The logo's figures are cut out, so it always sits on white. */
+  .chip {
+    background: var(--pib-white);
+    border-radius: var(--radius);
+    padding: 6px 8px;
+    display: inline-flex;
+  }
+  .chip img {
+    height: 28px;
+    width: auto;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+  }
+  a {
+    color: var(--pib-white);
+    display: inline-block;
+    padding-block: var(--space-2);
+  }
+  a:focus-visible {
+    outline-color: var(--pib-white);
+  }
+  .line {
+    opacity: 0.85;
+  }
+</style>

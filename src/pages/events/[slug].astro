@@ -1,0 +1,131 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Tag from '../../components/Tag.astro';
+import Prose from '../../components/Prose.astro';
+import { getEvents, getPosts, SERIES_LABEL } from '../../lib/content';
+import { eventWeekdayDate, eventTime, eventDateTimeAttr } from '../../lib/dates';
+import { href } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const { all } = await getEvents();
+  const posts = await getPosts();
+  return all.map((event) => ({
+    params: { slug: event.id },
+    props: { event, recap: posts.find((p) => p.data.type === 'recap' && p.data.event === event.id) },
+  }));
+}
+const { event, recap } = Astro.props;
+const e = event.data;
+const time = eventTime(e);
+const { Content } = await render(event);
+---
+
+<Base title={e.title} description={e.summary} section="events" ogType="article">
+  <article class="wrap event" class:list={{ 'has-poster': !!e.poster }}>
+    <div class="main">
+      <header class="page-head">
+        <p class="meta"><a href={href('/events/')}>Events</a></p>
+        <Tag>{SERIES_LABEL[e.series]}</Tag>
+        <h1>{e.title}</h1>
+        {recap && <p><a class="button" href={href(`/posts/${recap.id}/`)}>Read the recap</a></p>}
+      </header>
+
+      <dl class="facts">
+        <div><dt>Date</dt><dd><time datetime={eventDateTimeAttr(e.start)}>{eventWeekdayDate(e.start)}</time></dd></div>
+        {time && <div><dt>Time</dt><dd>{time}</dd></div>}
+        <div><dt>Location</dt><dd>{e.location}</dd></div>
+        {e.partners && e.partners.length > 0 && <div><dt>With</dt><dd>{e.partners.join(', ')}</dd></div>}
+      </dl>
+
+      {event.body?.trim() ? <Prose><Content /></Prose> : <p class="summary">{e.summary}</p>}
+
+      {
+        e.speakers && e.speakers.length > 0 && (
+          <section class="speakers">
+            <h2>{e.speakers.length === 1 ? 'Speaker' : 'Speakers'}</h2>
+            <ul>
+              {e.speakers.map((s) => (
+                <li>
+                  <h3>{s.link ? <a href={s.link} rel="noopener">{s.name}</a> : s.name}</h3>
+                  <p class="meta">{s.role}</p>
+                  {s.bio && <p>{s.bio}</p>}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+    </div>
+    {e.poster && <Image class="poster" src={e.poster} alt={e.posterAlt ?? ''} width={360} densities={[1, 2]} loading="eager" />}
+  </article>
+</Base>
+
+<style>
+  .event {
+    max-width: var(--width-reading);
+  }
+  .page-head {
+    display: grid;
+    gap: var(--space-2);
+    justify-items: start;
+  }
+  .facts {
+    margin: 0 0 var(--space-4);
+    border-top: 1px solid var(--pib-line);
+  }
+  .facts div {
+    display: grid;
+    grid-template-columns: 6.5em 1fr;
+    gap: var(--space-3);
+    padding-block: var(--space-2);
+    border-bottom: 1px solid var(--pib-line);
+  }
+  dt {
+    color: var(--pib-muted);
+    font-size: var(--text-small);
+    padding-top: 3px;
+  }
+  dd {
+    margin: 0;
+    font-weight: 600;
+  }
+  .summary {
+    max-width: 68ch;
+    margin-bottom: var(--space-3);
+  }
+  .speakers {
+    margin-top: var(--space-5);
+  }
+  .speakers ul {
+    list-style: none;
+    margin: var(--space-3) 0 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-3);
+  }
+  .speakers li {
+    max-width: 68ch;
+  }
+  .poster {
+    width: 100%;
+    max-width: 360px;
+    height: auto;
+    margin-top: var(--space-5);
+    border: 1px solid var(--pib-line);
+    border-radius: var(--radius);
+  }
+  @media (min-width: 900px) {
+    .event.has-poster {
+      max-width: var(--width-index);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: var(--space-5);
+      align-items: start;
+    }
+    .poster {
+      margin-top: var(--space-5);
+    }
+  }
+</style>

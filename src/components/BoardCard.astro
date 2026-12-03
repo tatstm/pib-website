@@ -1,0 +1,64 @@
+---
+import { Image } from 'astro:assets';
+import type { Member } from '../lib/content';
+
+interface Props {
+  member: Member;
+}
+const m = Astro.props.member.data;
+const initials = m.name
+  .replace(/\[.*?\]/g, '')
+  .split(/\s+/)
+  .filter(Boolean)
+  .map((w) => w[0])
+  .slice(0, 2)
+  .join('')
+  .toUpperCase();
+---
+
+<article class="card board-card">
+  {
+    m.photo ? (
+      <Image class="photo" src={m.photo} alt={m.photoAlt ?? ''} width={72} height={72} fit="cover" densities={[1, 2]} />
+    ) : (
+      <span class="photo initials" aria-hidden="true">{initials}</span>
+    )
+  }
+  <div>
+    <h3>{m.name}</h3>
+    <p class="meta">{[m.role, m.classYear && `Class of ${m.classYear}`].filter(Boolean).join(' · ')}</p>
+    {m.focus && <p class="focus">{m.focus}</p>}
+  </div>
+</article>
+
+<style>
+  .board-card {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    padding: var(--space-3);
+  }
+  .photo {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex: none;
+  }
+  .initials {
+    display: grid;
+    place-items: center;
+    background: var(--pib-cream);
+    color: var(--pib-navy);
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-size: var(--text-h2);
+  }
+  h3 {
+    font-size: var(--text-body);
+  }
+  .focus {
+    font-size: var(--text-small);
+    margin-top: var(--space-1);
+  }
+</style>

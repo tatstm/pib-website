@@ -1,0 +1,52 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Tag from '../../components/Tag.astro';
+import Prose from '../../components/Prose.astro';
+import SourceList from '../../components/SourceList.astro';
+import { getPosts, getEvents, POST_TYPE_LABEL } from '../../lib/content';
+import { longDate, isoDate } from '../../lib/dates';
+import { href } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const { all } = await getEvents();
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post, event: all.find((e) => e.id === post.data.event) },
+  }));
+}
+const { post, event } = Astro.props;
+const p = post.data;
+const { Content } = await render(post);
+---
+
+<Base title={p.title} description={p.summary} section="posts" ogType="article">
+  <article class="wrap wrap--reading">
+    <header class="page-head">
+      <Tag href={href(`/posts/type/${p.type}/`)}>{POST_TYPE_LABEL[p.type]}</Tag>
+      <h1>{p.title}</h1>
+      <p class="meta">
+        <time datetime={isoDate(p.date)}>{longDate(p.date)}</time> · By {p.authors.join(', ')}
+      </p>
+      {event && <p class="meta">About the event: <a href={href(`/events/${event.id}/`)}>{event.data.title}</a></p>}
+    </header>
+    {p.cover && <Image class="cover" src={p.cover} alt={p.coverAlt ?? ''} width={720} densities={[1, 2]} loading="eager" />}
+    <Prose><Content /></Prose>
+    {p.sources && <SourceList sources={p.sources} variant="block" />}
+  </article>
+</Base>
+
+<style>
+  .page-head {
+    display: grid;
+    gap: var(--space-2);
+    justify-items: start;
+  }
+  .cover {
+    border-radius: var(--radius);
+    margin-bottom: var(--space-4);
+    width: 100%;
+  }
+</style>

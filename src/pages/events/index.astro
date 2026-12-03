@@ -1,0 +1,58 @@
+---
+import Base from '../../layouts/Base.astro';
+import SectionTitle from '../../components/SectionTitle.astro';
+import EventCard from '../../components/EventCard.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import { getEvents } from '../../lib/content';
+
+const { upcoming, past } = await getEvents();
+---
+
+<Base title="Events" description="Upcoming and past Public Issues Board events, including Straus Dessert conversations." section="events">
+  <div class="wrap">
+    <div class="page-head">
+      <SectionTitle title="Events" level="h1" />
+      <p class="lede">Straus Dessert conversations with outside speakers, tables in the Stu, discussions and debates.</p>
+    </div>
+
+    <section class="block">
+      <h2>Upcoming</h2>
+      {
+        upcoming.length > 0 ? (
+          <ul class="grid">{upcoming.map((event) => <li><EventCard event={event} /></li>)}</ul>
+        ) : (
+          <EmptyState>No events scheduled yet. Check back soon.</EmptyState>
+        )
+      }
+    </section>
+
+    {
+      past.length > 0 && (
+        <section class="block">
+          <h2>Past</h2>
+          <ul class="grid">{past.map((event) => <li><EventCard event={event} /></li>)}</ul>
+        </section>
+      )
+    }
+  </div>
+</Base>
+
+<style>
+  .page-head :global(.section-title) {
+    margin-bottom: 0;
+  }
+  .block {
+    padding-bottom: var(--space-5);
+  }
+  .block h2 {
+    margin-bottom: var(--space-3);
+  }
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 760px) {
+    .grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>

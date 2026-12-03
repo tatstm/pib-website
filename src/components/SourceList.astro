@@ -1,0 +1,75 @@
+---
+interface Props {
+  sources: { label: string; url: string }[];
+  /** inline: a compact run under a brief item. block: a numbered list at the end of a post. */
+  variant?: 'inline' | 'block';
+}
+const { sources, variant = 'inline' } = Astro.props;
+---
+
+{
+  sources.length > 0 && (
+    <div class:list={['sources', variant]}>
+      <span class="label">{sources.length === 1 ? 'Source' : 'Sources'}</span>
+      <ol>
+        {sources.map((s) => (
+          <li>
+            <a href={s.url} rel="noopener">{s.label}</a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  )
+}
+
+<style>
+  .sources {
+    font-size: var(--text-small);
+    color: var(--pib-muted);
+  }
+  .label {
+    font-weight: 600;
+  }
+  ol {
+    margin: 0;
+    padding: 0;
+  }
+  .inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-2);
+    align-items: baseline;
+  }
+  .inline ol {
+    display: contents;
+    list-style: none;
+    counter-reset: src;
+  }
+  .inline li {
+    counter-increment: src;
+  }
+  .inline li::before {
+    content: counter(src) '. ';
+  }
+  .inline a {
+    display: inline-block;
+    padding-block: 4px;
+  }
+  .block {
+    border-top: 1px solid var(--pib-line);
+    margin-top: var(--space-5);
+    padding-top: var(--space-4);
+    font-size: var(--text-body);
+  }
+  .block .label {
+    display: block;
+    color: var(--pib-navy);
+    margin-bottom: var(--space-2);
+  }
+  .block ol {
+    padding-left: 1.4em;
+  }
+  .block li + li {
+    margin-top: var(--space-1);
+  }
+</style>

@@ -1,0 +1,83 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import SectionTitle from '../components/SectionTitle.astro';
+import BoardCard from '../components/BoardCard.astro';
+import logo from '../assets/brand/pib-logo.png';
+import { getBoard } from '../lib/content';
+import { site } from '../lib/site';
+
+const board = await getBoard();
+const students = board.filter((m) => m.data.role !== 'Faculty Adviser');
+const advisers = board.filter((m) => m.data.role === 'Faculty Adviser');
+---
+
+<Base title="About" description="What the Public Issues Board does, and its neutrality and sourcing standard." section="about">
+  <div class="wrap wrap--reading">
+    <div class="page-head">
+      <Image class="logo" src={logo} alt="Public Issues Board" width={200} densities={[1, 2]} loading="eager" />
+      <SectionTitle title="About PIB" level="h1" />
+      <p class="lede">
+        The Public Issues Board brings current affairs to Milton. We host Straus Dessert conversations with outside speakers, run discussions and tables in the Stu, and publish a short Weekly Brief on the news.
+      </p>
+    </div>
+
+    <section class="block">
+      <h2>Neutrality and sourcing</h2>
+      <blockquote>
+        The Public Issues Board is nonpartisan. Our Weekly Brief summarises the news from credible sources, links every source, and keeps facts separate from opinion. A second board member reads each brief before it goes up. Posts by individual members reflect their own views, not PIB's.
+      </blockquote>
+    </section>
+  </div>
+
+  {
+    students.length > 0 && (
+      <section class="wrap block">
+        <h2>The board</h2>
+        <ul class="grid">{students.map((member) => <li><BoardCard member={member} /></li>)}</ul>
+      </section>
+    )
+  }
+  {
+    advisers.length > 0 && (
+      <section class="wrap block">
+        <h2>Faculty adviser</h2>
+        <ul class="grid">{advisers.map((member) => <li><BoardCard member={member} /></li>)}</ul>
+      </section>
+    )
+  }
+
+  {
+    site.email && (
+      <section class="wrap wrap--reading block">
+        <h2>Contact</h2>
+        <p>Write to us at <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+      </section>
+    )
+  }
+</Base>
+
+<style>
+  .logo {
+    width: 200px;
+    height: auto;
+    margin-bottom: var(--space-4);
+  }
+  .page-head :global(.section-title) {
+    margin-bottom: 0;
+  }
+  .block {
+    padding-block: var(--space-4);
+  }
+  .block h2 {
+    margin-bottom: var(--space-3);
+  }
+  blockquote {
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    background: var(--pib-cream);
+    border-left: 3px solid var(--pib-gold);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    color: var(--pib-navy);
+  }
+</style>

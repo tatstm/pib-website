@@ -1,0 +1,35 @@
+---
+interface Props {
+  title: string;
+  seeAll?: { href: string; label?: string };
+  level?: 'h1' | 'h2';
+}
+const { title, seeAll, level: H = 'h2' } = Astro.props;
+---
+
+<div class="section-title">
+  <H>{title}</H>
+  {seeAll && <a href={seeAll.href}>{seeAll.label ?? 'See all'}<span class="visually-hidden">: {title}</span></a>}
+</div>
+
+<style>
+  .section-title {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+  }
+  .section-title :is(h1, h2)::before {
+    content: '';
+    display: block;
+    width: 40px;
+    height: 3px;
+    background: var(--pib-gold);
+    margin-bottom: var(--space-3);
+  }
+  a {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+</style>

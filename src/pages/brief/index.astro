@@ -1,0 +1,59 @@
+---
+import Base from '../../layouts/Base.astro';
+import SectionTitle from '../../components/SectionTitle.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import { getBriefs } from '../../lib/content';
+import { longDate, isoDate } from '../../lib/dates';
+import { href } from '../../lib/site';
+
+const briefs = await getBriefs();
+---
+
+<Base title="Weekly Brief" description="A short, sourced summary of the week's news from Milton's Public Issues Board." section="brief">
+  <div class="wrap wrap--reading">
+    <div class="page-head">
+      <SectionTitle title="Weekly Brief" level="h1" />
+      <p class="lede">A short summary of the week's news. Every item links its sources.</p>
+    </div>
+    {
+      briefs.length === 0 ? (
+        <EmptyState>The first brief is on its way. Check back soon.</EmptyState>
+      ) : (
+        <ol class="archive">
+          {briefs.map((b) => (
+            <li>
+              <h2><a href={href(`/brief/${b.id}/`)}>Week of <time datetime={isoDate(b.data.date)}>{longDate(b.data.date)}</time></a></h2>
+              <ul>
+                {b.data.items.map((i) => <li>{i.headline}</li>)}
+              </ul>
+            </li>
+          ))}
+        </ol>
+      )
+    }
+  </div>
+</Base>
+
+<style>
+  .page-head :global(.section-title) {
+    margin-bottom: 0;
+  }
+  .archive {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .archive > li {
+    padding-block: var(--space-4);
+    border-top: 1px solid var(--pib-line);
+  }
+  h2 {
+    font-family: var(--font-serif);
+    font-size: var(--text-h3);
+  }
+  ul {
+    margin: var(--space-2) 0 0;
+    padding-left: 1.2em;
+    color: var(--pib-muted);
+  }
+</style>

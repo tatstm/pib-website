@@ -1,0 +1,48 @@
+---
+import Base from '../layouts/Base.astro';
+import SectionTitle from '../components/SectionTitle.astro';
+import FormEmbed from '../components/FormEmbed.astro';
+import { site } from '../lib/site';
+---
+
+<Base title="Get Involved" description="Give event feedback, suggest a speaker or topic, and find out how to join the Public Issues Board." section="get-involved">
+  <div class="wrap wrap--reading">
+    <div class="page-head">
+      <SectionTitle title="Get Involved" level="h1" />
+      <p class="lede">Tell us what you thought of an event, or suggest a speaker or a topic you want Milton to talk about.</p>
+    </div>
+
+    <section class="block">
+      <h2>Feedback and suggestions</h2>
+      <FormEmbed embedUrl={site.formEmbedUrl} formUrl={site.formUrl} title="PIB feedback and suggestions form" />
+    </section>
+
+    {
+      site.instagramUrl && (
+        <section class="block">
+          <h2>Follow along</h2>
+          <p>Event posters and each week's brief go up on <a href={site.instagramUrl} rel="noopener">PIB's Instagram</a>.</p>
+        </section>
+      )
+    }
+
+    <section class="block">
+      <h2>Join PIB</h2>
+      <p>
+        Come to a Straus Dessert or stop by a table in the Stu and talk to a board member. Applications for the board open each spring{site.email && <>; questions can go to <a href={`mailto:${site.email}`}>{site.email}</a></>}.
+      </p>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .page-head :global(.section-title) {
+    margin-bottom: 0;
+  }
+  .block {
+    padding-block: var(--space-4);
+  }
+  .block h2 {
+    margin-bottom: var(--space-3);
+  }
+</style>

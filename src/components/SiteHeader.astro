@@ -1,0 +1,152 @@
+---
+import { Image } from 'astro:assets';
+import mark from '../assets/brand/pib-mark.png';
+import { href } from '../lib/site';
+
+interface Props {
+  section?: string;
+}
+const { section } = Astro.props;
+const nav = [
+  { id: 'brief', label: 'Brief', path: '/brief/' },
+  { id: 'events', label: 'Events', path: '/events/' },
+  { id: 'posts', label: 'Posts', path: '/posts/' },
+  { id: 'about', label: 'About', path: '/about/' },
+  { id: 'get-involved', label: 'Get Involved', path: '/get-involved/' },
+];
+---
+
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href={href('/')}>
+      <Image src={mark} alt="" height={36} densities={[1, 2, 3]} loading="eager" />
+      <span>Public Issues Board</span>
+    </a>
+    <nav class="desktop" aria-label="Main">
+      <ul>
+        {nav.map((n) => (
+          <li>
+            <a href={href(n.path)} aria-current={section === n.id ? 'page' : undefined}>{n.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <details class="mobile">
+      <summary>Menu</summary>
+      <nav aria-label="Main">
+        <ul>
+          {nav.map((n) => (
+            <li>
+              <a href={href(n.path)} aria-current={section === n.id ? 'page' : undefined}>{n.label}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </details>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    border-bottom: 1px solid var(--pib-line);
+    background: var(--pib-white);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-height: 64px;
+    position: relative;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--pib-navy);
+    font-weight: 600;
+    text-decoration: none;
+    line-height: 1.2;
+    padding-block: var(--space-2);
+  }
+  .brand img {
+    height: 32px;
+    width: auto;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .desktop {
+    display: none;
+  }
+  .desktop ul {
+    display: flex;
+    gap: var(--space-4);
+  }
+  .desktop a {
+    display: block;
+    padding-block: 20px 17px;
+    border-bottom: 3px solid transparent;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .desktop a:hover {
+    border-bottom-color: var(--pib-line);
+  }
+  .desktop a[aria-current='page'] {
+    border-bottom-color: var(--pib-gold);
+  }
+
+  summary {
+    list-style: none;
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--pib-navy);
+    border: 1px solid var(--pib-line);
+    border-radius: var(--radius);
+    padding: 8px 14px;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  .mobile[open] summary {
+    background: var(--pib-cream);
+  }
+  .mobile nav {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    z-index: 5;
+    background: var(--pib-white);
+    border-bottom: 1px solid var(--pib-line);
+    padding: var(--space-2) var(--space-3) var(--space-3);
+  }
+  .mobile a {
+    display: block;
+    padding: 12px var(--space-2);
+    text-decoration: none;
+    font-weight: 600;
+    border-left: 3px solid transparent;
+  }
+  .mobile a[aria-current='page'] {
+    border-left-color: var(--pib-gold);
+  }
+
+  @media (min-width: 760px) {
+    .brand img {
+      height: 36px;
+    }
+    .desktop {
+      display: block;
+    }
+    .mobile {
+      display: none;
+    }
+  }
+</style>

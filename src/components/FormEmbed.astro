@@ -1,0 +1,39 @@
+---
+import EmptyState from './EmptyState.astro';
+
+interface Props {
+  embedUrl?: string;
+  formUrl?: string;
+  title: string;
+}
+const { embedUrl, formUrl, title } = Astro.props;
+---
+
+{
+  embedUrl || formUrl ? (
+    <div class="form-embed">
+      {formUrl && (
+        <p>
+          <a class="button" href={formUrl} rel="noopener" target="_blank">Open the form in a new tab</a>
+        </p>
+      )}
+      {embedUrl && <iframe src={embedUrl} title={title} loading="lazy" />}
+    </div>
+  ) : (
+    <EmptyState>The form is being set up. Check back soon.</EmptyState>
+  )
+}
+
+<style>
+  .form-embed {
+    display: grid;
+    gap: var(--space-3);
+  }
+  iframe {
+    width: 100%;
+    height: 80vh;
+    min-height: 640px;
+    border: 1px solid var(--pib-line);
+    border-radius: var(--radius);
+  }
+</style>

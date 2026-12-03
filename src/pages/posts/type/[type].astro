@@ -1,0 +1,11 @@
+---
+import PostFeed from '../../../components/PostFeed.astro';
+import { POST_TYPES } from '../../../content.config';
+
+export function getStaticPaths() {
+  return POST_TYPES.map((type) => ({ params: { type } }));
+}
+const { type } = Astro.params;
+---
+
+<PostFeed type={type} />
