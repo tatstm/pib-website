@@ -3,60 +3,32 @@ import { Image } from 'astro:assets';
 import Tag from './Tag.astro';
 import type { Post } from '../lib/content';
 import { POST_TYPE_LABEL } from '../lib/content';
-import { shortDate, isoDate } from '../lib/dates';
+import { isoDate, monthShort, dayNum, isThisYear } from '../lib/dates';
 import { href } from '../lib/site';
+import { typo } from '../lib/typo';
 
 interface Props {
   post: Post;
   heading?: 'h2' | 'h3';
+  /** show the summary line (posts index); off on the home page */
+  summary?: boolean;
 }
-const { post, heading: H = 'h3' } = Astro.props;
+const { post, heading: H = 'h3', summary = false } = Astro.props;
 const p = post.data;
+const year = p.date.getUTCFullYear();
 ---
 
-<article class="card post-card">
-  {p.cover && <Image class="cover" src={p.cover} alt="" width={520} height={292} fit="cover" densities={[1, 2]} />}
-  <div class="body">
+<article class:list={['row', { 'row--thumb': !!p.cover }]}>
+  <time class="row__date" datetime={isoDate(p.date)}>
+    <span class="label">{monthShort(p.date)}</span>
+    <span class="row__day">{dayNum(p.date)}</span>
+    {!isThisYear(year) && <span class="label">{year}</span>}
+  </time>
+  <div class="row__body">
     <Tag>{POST_TYPE_LABEL[p.type]}</Tag>
-    <H class="title"><a href={href(`/posts/${post.id}/`)}>{p.title}</a></H>
-    <p>{p.summary}</p>
-    <p class="meta"><time datetime={isoDate(p.date)}>{shortDate(p.date)}</time></p>
+    <H class="row__title"><a href={href(`/posts/${post.id}/`)}>{typo(p.title)}</a></H>
+    <p class="row__by">{typo(p.authors.join(', '))}</p>
+    {summary && <p class="row__sum">{typo(p.summary)}</p>}
   </div>
+  {p.cover && <Image class="row__thumb row__thumb--cover" src={p.cover} alt="" width={96} height={64} fit="cover" densities={[1, 2]} />}
 </article>
-
-<style>
-  .post-card {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-  }
-  .cover {
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    object-fit: cover;
-    border-bottom: 1px solid var(--pib-line);
-  }
-  .body {
-    display: grid;
-    gap: var(--space-2);
-    justify-items: start;
-    padding: var(--space-3);
-  }
-  .title {
-    font-family: var(--font-serif);
-    font-size: var(--text-h3);
-    line-height: 1.3;
-  }
-  .title a {
-    text-decoration: none;
-  }
-  .title a::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: var(--radius);
-  }
-  .post-card:hover .title a {
-    text-decoration: underline;
-  }
-</style>

@@ -7,125 +7,149 @@ import Prose from '../../components/Prose.astro';
 import { getEvents, getPosts, SERIES_LABEL } from '../../lib/content';
 import { eventWeekdayDate, eventTime, eventDateTimeAttr } from '../../lib/dates';
 import { href } from '../../lib/site';
+import { typo, keepRanges } from '../../lib/typo';
 
 export async function getStaticPaths() {
-  const { all } = await getEvents();
+  const { all, upcoming } = await getEvents();
   const posts = await getPosts();
   return all.map((event) => ({
     params: { slug: event.id },
-    props: { event, recap: posts.find((p) => p.data.type === 'recap' && p.data.event === event.id) },
+    props: {
+      event,
+      recap: posts.find((p) => p.data.type === 'recap' && p.data.event === event.id),
+      live: upcoming.some((u) => u.id === event.id),
+    },
   }));
 }
-const { event, recap } = Astro.props;
+const { event, recap, live } = Astro.props;
 const e = event.data;
-const time = eventTime(e);
+const rawTime = eventTime(e);
+const time = rawTime && keepRanges(rawTime);
 const { Content } = await render(event);
 ---
 
 <Base title={e.title} description={e.summary} section="events" ogType="article">
   <article class="wrap event" class:list={{ 'has-poster': !!e.poster }}>
-    <div class="main">
-      <header class="page-head">
-        <p class="meta"><a href={href('/events/')}>Events</a></p>
-        <Tag>{SERIES_LABEL[e.series]}</Tag>
-        <h1>{e.title}</h1>
-        {recap && <p><a class="button" href={href(`/posts/${recap.id}/`)}>Read the recap</a></p>}
-      </header>
+    <header class="event__head">
+      <p class="crumbs">
+        <a class="label" href={href('/events/')}>Events</a>
+        <span class="label" aria-hidden="true">·</span>
+        <Tag live={live}>{SERIES_LABEL[e.series]}</Tag>
+      </p>
+      <h1 class="title-article">{typo(e.title)}</h1>
+    </header>
 
-      <dl class="facts">
-        <div><dt>Date</dt><dd><time datetime={eventDateTimeAttr(e.start)}>{eventWeekdayDate(e.start)}</time></dd></div>
-        {time && <div><dt>Time</dt><dd>{time}</dd></div>}
-        <div><dt>Location</dt><dd>{e.location}</dd></div>
-        {e.partners && e.partners.length > 0 && <div><dt>With</dt><dd>{e.partners.join(', ')}</dd></div>}
-      </dl>
+    <dl class="facts">
+      <div><dt class="label">Date</dt><dd><time datetime={eventDateTimeAttr(e.start)}>{eventWeekdayDate(e.start)}</time></dd></div>
+      {time && <div><dt class="label">Time</dt><dd>{time}</dd></div>}
+      <div><dt class="label">Location</dt><dd>{typo(e.location)}</dd></div>
+      {e.partners && e.partners.length > 0 && <div><dt class="label">With</dt><dd>{typo(e.partners.join(', '))}</dd></div>}
+    </dl>
 
-      {event.body?.trim() ? <Prose><Content /></Prose> : <p class="summary">{e.summary}</p>}
+    {e.poster && <Image class="event__poster sheet" src={e.poster} alt={e.posterAlt ?? ''} width={320} densities={[1, 2]} loading="eager" />}
 
+    <div class="event__body">
+      {event.body?.trim() ? <Prose><Content /></Prose> : <p class="lede">{typo(e.summary)}</p>}
       {
         e.speakers && e.speakers.length > 0 && (
           <section class="speakers">
-            <h2>{e.speakers.length === 1 ? 'Speaker' : 'Speakers'}</h2>
+            <h2 class="title-section">{e.speakers.length === 1 ? 'Speaker' : 'Speakers'}</h2>
             <ul>
               {e.speakers.map((s) => (
                 <li>
-                  <h3>{s.link ? <a href={s.link} rel="noopener">{s.name}</a> : s.name}</h3>
-                  <p class="meta">{s.role}</p>
-                  {s.bio && <p>{s.bio}</p>}
+                  <h3>{s.link ? <a href={s.link} rel="noopener">{typo(s.name)}</a> : typo(s.name)}</h3>
+                  <p class="byline">{typo(s.role)}</p>
+                  {s.bio && <p class="bio">{typo(s.bio)}</p>}
                 </li>
               ))}
             </ul>
           </section>
         )
       }
+      {recap && <p class="event__recap"><a class="button" href={href(`/posts/${recap.id}/`)}>Read the recap</a></p>}
     </div>
-    {e.poster && <Image class="poster" src={e.poster} alt={e.posterAlt ?? ''} width={360} densities={[1, 2]} loading="eager" />}
   </article>
 </Base>
 
 <style>
+  /* Four blocks placed by grid area: phones read head, facts, poster, body; wide screens get a sticky poster column. */
+  /* The explicit minmax(0, 1fr) track lets a long word in the title break instead of widening the page. */
   .event {
-    max-width: var(--width-reading);
-  }
-  .page-head {
     display: grid;
-    gap: var(--space-2);
-    justify-items: start;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'head' 'facts' 'poster' 'body';
+    padding-bottom: var(--space-7);
+    max-width: calc(var(--list) + 2 * var(--gutter));
+  }
+  .event__head {
+    grid-area: head;
+    padding-top: var(--space-7);
+  }
+  .event__head .title-article {
+    margin-top: 0.5rem;
+  }
+  .crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 0.5rem;
   }
   .facts {
-    margin: 0 0 var(--space-4);
-    border-top: 1px solid var(--pib-line);
+    grid-area: facts;
+    margin-top: var(--space-5);
+    align-self: start;
   }
-  .facts div {
-    display: grid;
-    grid-template-columns: 6.5em 1fr;
-    gap: var(--space-3);
-    padding-block: var(--space-2);
-    border-bottom: 1px solid var(--pib-line);
+  .event__poster {
+    grid-area: poster;
+    width: min(100%, 19rem);
+    margin: var(--space-6) auto 0;
   }
-  dt {
-    color: var(--pib-muted);
-    font-size: var(--text-small);
-    padding-top: 3px;
+  .event__body {
+    grid-area: body;
+    margin-top: var(--space-6);
+    min-width: 0;
   }
-  dd {
-    margin: 0;
-    font-weight: 600;
-  }
-  .summary {
-    max-width: 68ch;
-    margin-bottom: var(--space-3);
+  .lede {
+    max-width: var(--measure);
   }
   .speakers {
-    margin-top: var(--space-5);
-  }
-  .speakers ul {
-    list-style: none;
-    margin: var(--space-3) 0 0;
-    padding: 0;
-    display: grid;
-    gap: var(--space-3);
+    margin-top: 2.5rem;
+    border-top: 1px solid var(--rule);
+    padding-top: 1.75rem;
+    max-width: var(--measure);
   }
   .speakers li {
-    max-width: 68ch;
+    margin-top: var(--space-4);
   }
-  .poster {
-    width: 100%;
-    max-width: 360px;
-    height: auto;
-    margin-top: var(--space-5);
-    border: 1px solid var(--pib-line);
-    border-radius: var(--radius);
+  .speakers h3 {
+    font-size: var(--text-md);
   }
-  @media (min-width: 900px) {
+  .speakers h3 a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-block: -0.5rem;
+  }
+  .speakers .bio {
+    margin-top: 0.4rem;
+  }
+  .event__recap {
+    margin-top: var(--space-6);
+  }
+  @media (min-width: 56rem) {
     .event.has-poster {
-      max-width: var(--width-index);
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 360px;
-      gap: var(--space-5);
-      align-items: start;
+      max-width: 64rem;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
+      grid-template-areas: 'head poster' 'facts poster' 'body poster';
+      grid-template-rows: auto auto 1fr;
+      column-gap: var(--space-8);
     }
-    .poster {
-      margin-top: var(--space-5);
+    .has-poster .event__poster {
+      width: 100%;
+      margin: var(--space-7) 0 0;
+      align-self: start;
+      position: sticky;
+      top: calc(var(--header-h) + 1.5rem);
     }
   }
 </style>

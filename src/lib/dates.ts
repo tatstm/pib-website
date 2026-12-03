@@ -41,3 +41,9 @@ export function eventDateTimeAttr(wall: string): string {
     .find((p) => p.type === 'timeZoneName')!.value; // "GMT-04:00"
   return `${wall}:00${tzName.replace('GMT', '') || '+00:00'}`;
 }
+
+/** Row date columns (posts, brief archive). */
+export const monthShort = (d: Date) => d.toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short' });
+export const dayNum = (d: Date) => String(d.getUTCDate());
+/** Rows show the year only when it is not the current one. */
+export const isThisYear = (year: string | number) => String(year) === todayNY().slice(0, 4);

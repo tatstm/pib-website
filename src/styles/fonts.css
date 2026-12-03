@@ -1,0 +1,31 @@
+/* The four faces the site uses, self-hosted from the Fontsource packages (woff2 only: every
+   browser the site supports reads it, so the legacy .woff copies are not shipped). */
+@font-face {
+  font-family: 'Spectral';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('@fontsource/spectral/files/spectral-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Spectral';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('@fontsource/spectral/files/spectral-latin-400-italic.woff2') format('woff2');
+}
+/* only for <strong> */
+@font-face {
+  font-family: 'Spectral';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('@fontsource/spectral/files/spectral-latin-600-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Spectral SC';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('@fontsource/spectral-sc/files/spectral-sc-latin-400-normal.woff2') format('woff2');
+}

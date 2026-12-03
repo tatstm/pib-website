@@ -1,70 +1,133 @@
 ---
 import { Image } from 'astro:assets';
-import mark from '../assets/brand/pib-mark.png';
+import logo from '../assets/brand/pib-logo.png';
 import { site, href } from '../lib/site';
+import { typo } from '../lib/typo';
+
+// Read down the columns: the five sections first, then the two feeds.
+const nav = [
+  { label: 'Weekly Brief', path: '/brief/' },
+  { label: 'Events', path: '/events/' },
+  { label: 'Posts', path: '/posts/' },
+  { label: 'About', path: '/about/' },
+  { label: 'Get Involved', path: '/get-involved/' },
+  { label: 'Brief RSS', path: '/brief/rss.xml' },
+  { label: 'Posts RSS', path: '/posts/rss.xml' },
+];
+// The third column only exists when there is a way to reach PIB. Until then the school sits with
+// the footer line and the footer is two columns, so no column is left holding two words.
+const hasContact = !!(site.instagramUrl || site.email);
 ---
 
 <footer class="site-footer">
-  <div class="wrap inner">
+  <div class:list={['wrap', 'inner', { 'inner--contact': hasContact }]}>
     <div class="id">
-      <span class="chip"><Image src={mark} alt="" height={28} densities={[1, 2, 3]} /></span>
-      <p><strong>{site.name}</strong> · {site.school}</p>
+      <Image class="logo" src={logo} alt="Public Issues Board" width={136} densities={[1, 2, 3]} />
+      <p>{site.mission}</p>
+      <p class="meta">{!hasContact && <>{site.school}. </>}{typo(site.footerLine)}</p>
     </div>
-    <ul>
-      {site.instagramUrl && <li><a href={site.instagramUrl} rel="noopener">Instagram</a></li>}
-      {site.email && <li><a href={`mailto:${site.email}`}>{site.email}</a></li>}
-      <li><a href={href('/brief/rss.xml')}>Brief RSS</a></li>
-    </ul>
-    <p class="line">{site.footerLine}</p>
+    <nav aria-label="Footer">
+      <ul>
+        {nav.map((n) => <li><a href={href(n.path)}>{n.label}</a></li>)}
+      </ul>
+    </nav>
+    {
+      hasContact && (
+        <dl>
+          {site.instagramUrl && <div><dt class="label">Instagram</dt><dd><a href={site.instagramUrl} rel="noopener">PIB on Instagram</a></dd></div>}
+          {site.email && <div><dt class="label">Write to us</dt><dd><a href={`mailto:${site.email}`}>{site.email}</a></dd></div>}
+          <div><dt class="label">School</dt><dd>{site.school}</dd></div>
+        </dl>
+      )
+    }
   </div>
 </footer>
 
 <style>
   .site-footer {
-    background: var(--pib-navy);
-    color: var(--pib-white);
-    margin-top: var(--space-6);
-    font-size: var(--text-small);
+    margin-top: var(--space-8);
+    border-top: 1px solid var(--rule);
+    padding-block: var(--space-7);
   }
   .inner {
-    padding-block: var(--space-5);
     display: grid;
-    gap: var(--space-3);
+    gap: var(--space-6);
   }
-  .id {
+  .logo {
+    width: 8.5rem;
+    height: auto;
+  }
+  .id p {
+    margin-top: var(--space-4);
+    max-width: 22rem;
+  }
+  .id .meta {
+    margin-top: var(--space-2);
+    max-width: 30rem;
+  }
+  /* --row is the height of one link. Half of what it adds around the text is pulled back off the
+     top, so the first link's text starts level with the logo and the labels beside it. */
+  nav {
+    --row: 2.75rem;
+  }
+  nav ul {
+    display: grid;
+    grid-template-rows: repeat(4, auto);
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    column-gap: var(--space-6);
+    margin-top: calc((1.3125rem - var(--row)) / 2);
+  }
+  nav a {
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    line-height: 1.5;
+    text-decoration: none;
     display: flex;
     align-items: center;
-    gap: var(--space-3);
-    font-size: var(--text-body);
+    min-height: var(--row);
   }
-  /* The logo's figures are cut out, so it always sits on white. */
-  .chip {
-    background: var(--pib-white);
-    border-radius: var(--radius);
-    padding: 6px 8px;
+  nav a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--ink);
+  }
+  /* 44px rows are for fingers. On a wide screen with a mouse the links sit closer, like the text
+     beside them; phones and touch tablets always keep the 44px rows. */
+  @media (min-width: 48rem) and (hover: hover) and (pointer: fine) {
+    nav {
+      --row: 2rem;
+    }
+  }
+  dl {
+    display: grid;
+    gap: var(--space-4);
+    align-content: start;
+  }
+  dd {
+    margin-top: 0.1rem;
+  }
+  dd a {
     display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-block: -0.5rem;
   }
-  .chip img {
-    height: 28px;
-    width: auto;
-  }
-  ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2) var(--space-4);
-  }
-  a {
-    color: var(--pib-white);
-    display: inline-block;
-    padding-block: var(--space-2);
-  }
-  a:focus-visible {
-    outline-color: var(--pib-white);
-  }
-  .line {
-    opacity: 0.85;
+  @media (min-width: 48rem) {
+    .inner {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-7);
+    }
+    nav ul {
+      grid-auto-columns: auto;
+      column-gap: var(--space-7);
+    }
+    .inner--contact {
+      grid-template-columns: 1.4fr 1fr 1fr;
+    }
+    .inner--contact nav ul {
+      column-gap: var(--space-6);
+    }
   }
 </style>

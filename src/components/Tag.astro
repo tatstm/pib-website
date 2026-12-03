@@ -1,35 +1,19 @@
 ---
+/**
+ * A tag is a plain label: no pill, no dot, no background.
+ *
+ * The ember rule: `live` appears in exactly two situations.
+ *   1. The "Week of ..." label under "This Week's Brief" on the home page.
+ *   2. The series label of an event that is still upcoming.
+ * Brief categories, post types, past events and everything else stay graphite.
+ */
 interface Props {
   href?: string;
+  /** ember tint; see the ember rule above */
+  live?: boolean;
 }
-const { href } = Astro.props;
+const { href, live = false } = Astro.props;
 const El = href ? 'a' : 'span';
 ---
 
-<El class="tag" href={href}><slot /></El>
-
-<style>
-  .tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: var(--pib-cream);
-    color: var(--pib-navy);
-    font-size: var(--text-small);
-    font-weight: 600;
-    line-height: 1.3;
-    padding: 3px 10px;
-    border-radius: 999px;
-    text-decoration: none;
-  }
-  .tag::before {
-    content: '';
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--pib-gold);
-  }
-  a.tag:hover {
-    text-decoration: underline;
-  }
-</style>
+<El class:list={['label', { 'label--live': live }]} href={href}><slot /></El>

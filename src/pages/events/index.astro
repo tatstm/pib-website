@@ -14,45 +14,29 @@ const { upcoming, past } = await getEvents();
       <SectionTitle title="Events" level="h1" />
       <p class="lede">Straus Dessert conversations with outside speakers, tables in the Stu, discussions and debates.</p>
     </div>
+  </div>
 
-    <section class="block">
-      <h2>Upcoming</h2>
+  <section class="section section--flush">
+    <div class="wrap">
+      <SectionTitle title="Upcoming" />
       {
         upcoming.length > 0 ? (
-          <ul class="grid">{upcoming.map((event) => <li><EventCard event={event} /></li>)}</ul>
+          <ol class="toc">{upcoming.map((event) => <li><EventCard event={event} live /></li>)}</ol>
         ) : (
           <EmptyState>No events scheduled yet. Check back soon.</EmptyState>
         )
       }
-    </section>
+    </div>
+  </section>
 
-    {
-      past.length > 0 && (
-        <section class="block">
-          <h2>Past</h2>
-          <ul class="grid">{past.map((event) => <li><EventCard event={event} /></li>)}</ul>
-        </section>
-      )
-    }
-  </div>
+  {
+    past.length > 0 && (
+      <section class="section">
+        <div class="wrap">
+          <SectionTitle title="Past" />
+          <ol class="toc">{past.map((event) => <li><EventCard event={event} /></li>)}</ol>
+        </div>
+      </section>
+    )
+  }
 </Base>
-
-<style>
-  .page-head :global(.section-title) {
-    margin-bottom: 0;
-  }
-  .block {
-    padding-bottom: var(--space-5);
-  }
-  .block h2 {
-    margin-bottom: var(--space-3);
-  }
-  .grid {
-    grid-template-columns: 1fr;
-  }
-  @media (min-width: 760px) {
-    .grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-</style>

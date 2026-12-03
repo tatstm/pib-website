@@ -11,38 +11,41 @@ import { site } from '../lib/site';
       <SectionTitle title="Get Involved" level="h1" />
       <p class="lede">Tell us what you thought of an event, or suggest a speaker or a topic you want Milton to talk about.</p>
     </div>
+  </div>
 
-    <section class="block">
-      <h2>Feedback and suggestions</h2>
+  <section class="section section--flush">
+    <div class="wrap wrap--reading block">
+      <SectionTitle title="Feedback and Suggestions" />
       <FormEmbed embedUrl={site.formEmbedUrl} formUrl={site.formUrl} title="PIB feedback and suggestions form" />
-    </section>
+    </div>
+  </section>
 
-    {
-      site.instagramUrl && (
-        <section class="block">
-          <h2>Follow along</h2>
-          <p>Event posters and each week's brief go up on <a href={site.instagramUrl} rel="noopener">PIB's Instagram</a>.</p>
-        </section>
-      )
-    }
+  {
+    site.instagramUrl && (
+      <section class="section">
+        <div class="wrap wrap--reading block">
+          <SectionTitle title="Follow Along" />
+          <p class="lede">Event posters and each week’s brief go up on <a href={site.instagramUrl} rel="noopener">PIB’s Instagram</a>.</p>
+        </div>
+      </section>
+    )
+  }
 
-    <section class="block">
-      <h2>Join PIB</h2>
-      <p>
+  <section class="section" id="join">
+    <div class="wrap wrap--reading block">
+      <SectionTitle title="Join PIB" />
+      <p class="lede">
         Come to a Straus Dessert or stop by a table in the Stu and talk to a board member. Applications for the board open each spring{site.email && <>; questions can go to <a href={`mailto:${site.email}`}>{site.email}</a></>}.
       </p>
-    </section>
-  </div>
+    </div>
+  </section>
 </Base>
 
 <style>
-  .page-head :global(.section-title) {
-    margin-bottom: 0;
-  }
   .block {
-    padding-block: var(--space-4);
+    text-align: center;
   }
-  .block h2 {
-    margin-bottom: var(--space-3);
+  .block :global(.section-title) {
+    margin-bottom: var(--space-5);
   }
 </style>

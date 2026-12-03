@@ -1,35 +1,31 @@
 ---
 interface Props {
   title: string;
-  seeAll?: { href: string; label?: string };
   level?: 'h1' | 'h2';
+  /** Small label under the title. Use the "label" slot instead when it needs markup such as <time>. */
+  label?: string;
+  /** Tints the label ember. Only for the current brief (see the ember rule in Tag.astro). */
+  live?: boolean;
 }
-const { title, seeAll, level: H = 'h2' } = Astro.props;
+const { title, level: H = 'h2', label, live = false } = Astro.props;
+const hasLabel = !!label || Astro.slots.has('label');
 ---
 
 <div class="section-title">
-  <H>{title}</H>
-  {seeAll && <a href={seeAll.href}>{seeAll.label ?? 'See all'}<span class="visually-hidden">: {title}</span></a>}
+  <H class={H === 'h1' ? 'title-page' : 'title-section'}>{title}</H>
+  {hasLabel && <p class:list={['label', { 'label--live': live }]}><slot name="label">{label}</slot></p>}
 </div>
 
 <style>
   .section-title {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-3);
-    margin-bottom: var(--space-4);
+    text-align: center;
+    margin-bottom: var(--space-6);
   }
-  .section-title :is(h1, h2)::before {
-    content: '';
+  .label {
     display: block;
-    width: 40px;
-    height: 3px;
-    background: var(--pib-gold);
-    margin-bottom: var(--space-3);
+    margin-top: var(--space-2);
   }
-  a {
-    font-weight: 600;
-    white-space: nowrap;
+  :global(.page-head) .section-title {
+    margin-bottom: 0;
   }
 </style>

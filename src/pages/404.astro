@@ -3,10 +3,28 @@ import Base from '../layouts/Base.astro';
 import { href } from '../lib/site';
 ---
 
-<Base title="Page not found">
-  <div class="wrap wrap--reading page-head stack">
-    <h1>Page not found</h1>
-    <p>That page does not exist, or it has moved.</p>
+<Base title="Page Not Found">
+  <div class="wrap wrap--reading notfound">
+    <p class="label">Error 404</p>
+    <h1 class="title-page">Page Not Found</h1>
+    <p class="lede">That page does not exist, or it has moved.</p>
     <p><a class="button" href={href('/')}>Go to the home page</a></p>
   </div>
 </Base>
+
+<style>
+  .notfound {
+    text-align: center;
+    padding-block: var(--space-8);
+  }
+  h1 {
+    margin-top: var(--space-3);
+  }
+  .lede {
+    margin-top: var(--space-3);
+    color: var(--graphite);
+  }
+  p + p {
+    margin-top: var(--space-5);
+  }
+</style>

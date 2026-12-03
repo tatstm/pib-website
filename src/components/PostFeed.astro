@@ -12,10 +12,15 @@ interface Props {
 const { type } = Astro.props;
 const all = await getPosts();
 const posts = type ? all.filter((p) => p.data.type === type) : all;
+// A type is offered only when it has a post (or is the page being viewed), so no filter leads to an
+// empty list. With fewer than two choices besides "All" there is nothing to filter and the bar goes.
 const filters = [
   { label: 'All', path: '/posts/', current: !type },
-  ...Object.entries(POST_TYPE_PLURAL).map(([id, label]) => ({ label, path: `/posts/type/${id}/`, current: type === id })),
+  ...Object.entries(POST_TYPE_PLURAL)
+    .filter(([id]) => id === type || all.some((p) => p.data.type === id))
+    .map(([id, label]) => ({ label, path: `/posts/type/${id}/`, current: type === id })),
 ];
+const showFilters = filters.length > 2 || !!type;
 const title = type ? POST_TYPE_PLURAL[type] : 'Posts';
 ---
 
@@ -23,52 +28,66 @@ const title = type ? POST_TYPE_PLURAL[type] : 'Posts';
   <div class="wrap">
     <div class="page-head">
       <SectionTitle title={title} level="h1" />
-      <nav aria-label="Filter posts by type">
-        <ul class="filters">
-          {filters.map((f) => (
-            <li><a href={href(f.path)} aria-current={f.current ? 'page' : undefined}>{f.label}</a></li>
-          ))}
-        </ul>
-      </nav>
+      {
+        showFilters && (
+          <nav aria-label="Filter posts by type">
+            <ul class="filters label">
+              {filters.map((f) => <li><a href={href(f.path)} aria-current={f.current ? 'page' : undefined}>{f.label}</a></li>)}
+            </ul>
+          </nav>
+        )
+      }
     </div>
     {
       posts.length > 0 ? (
-        <ul class="grid">{posts.map((post) => <li><PostCard post={post} heading="h2" /></li>)}</ul>
+        <ol class="toc">{posts.map((post) => <li><PostCard post={post} heading="h2" summary /></li>)}</ol>
       ) : (
-        <EmptyState>{type ? `No ${POST_TYPE_PLURAL[type].toLowerCase()} yet.` : 'No posts yet. Check back soon.'}</EmptyState>
+        <EmptyState>{type ? `No ${POST_TYPE_PLURAL[type].toLowerCase().replace("straus", "Straus")} yet.` : 'No posts yet. Check back soon.'}</EmptyState>
       )
     }
   </div>
 </Base>
 
 <style>
-  .page-head :global(.section-title) {
-    margin-bottom: var(--space-3);
-  }
   .filters {
-    list-style: none;
-    margin: 0;
-    padding: 0;
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2);
+    justify-content: center;
+    margin-top: var(--space-4);
+  }
+  .filters li {
+    display: flex;
+    align-items: center;
   }
   .filters a {
-    display: inline-block;
-    padding: 8px 14px;
-    border: 1px solid var(--pib-line);
-    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    padding-inline: 0.7rem;
     text-decoration: none;
-    font-weight: 600;
-    font-size: var(--text-small);
-    line-height: 1.6;
+  }
+  /* The dots only appear once all five fit on one line; on a wrapped row a dot would dangle at the line end. */
+  @media (min-width: 40rem) {
+    .filters li:not(:last-child)::after {
+      content: '\00B7';
+      color: var(--rule-strong);
+      padding-inline: 0.15rem;
+    }
+    .filters a {
+      padding-inline: 0.5rem;
+    }
   }
   .filters a:hover {
-    background: var(--pib-cream);
+    color: var(--ink);
   }
+  /* ink plus an underline, so the state is not colour-only */
   .filters a[aria-current='page'] {
-    background: var(--pib-navy);
-    border-color: var(--pib-navy);
-    color: var(--pib-white);
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--ink);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.45em;
   }
 </style>

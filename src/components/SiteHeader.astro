@@ -48,74 +48,118 @@ const nav = [
 
 <style>
   .site-header {
-    border-bottom: 1px solid var(--pib-line);
-    background: var(--pib-white);
+    position: relative;
+    z-index: 20;
+    background: var(--paper);
+    border-bottom: 1px solid var(--rule);
   }
   .bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-3);
-    min-height: 64px;
+    gap: 1rem;
+    min-height: var(--header-h);
     position: relative;
   }
   .brand {
     display: flex;
     align-items: center;
-    gap: var(--space-2);
-    color: var(--pib-navy);
-    font-weight: 600;
+    gap: 0.6rem;
+    min-height: 2.75rem;
     text-decoration: none;
-    line-height: 1.2;
-    padding-block: var(--space-2);
   }
   .brand img {
-    height: 32px;
+    height: 1.75rem;
     width: auto;
+    flex: none;
   }
-  ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
+  .brand span {
+    font-family: var(--font-sc);
+    font-size: 1.0625rem;
+    letter-spacing: 0.05em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  @media (max-width: 22.49rem) {
+    .brand {
+      gap: 0.45rem;
+    }
+    .brand img {
+      height: 1.5rem;
+    }
+    /* needed: at 320 the 17px name collides with MENU */
+    .brand span {
+      font-size: 0.875rem;
+      letter-spacing: 0.03em;
+    }
+    summary {
+      letter-spacing: 0.1em;
+      padding-inline: 0;
+    }
   }
   .desktop {
     display: none;
   }
   .desktop ul {
     display: flex;
-    gap: var(--space-4);
+    gap: clamp(1rem, 2.4vw, 2rem);
+  }
+  .desktop a,
+  summary {
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--graphite);
+    text-decoration: none;
   }
   .desktop a {
-    display: block;
-    padding-block: 20px 17px;
-    border-bottom: 3px solid transparent;
-    text-decoration: none;
-    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
   }
-  .desktop a:hover {
-    border-bottom-color: var(--pib-line);
-  }
+  .desktop a:hover,
   .desktop a[aria-current='page'] {
-    border-bottom-color: var(--pib-gold);
+    color: var(--ink);
   }
-
+  /* The current page is ink plus a hairline underline (the same cue as the post filter), so the
+     state does not rest on colour alone. Hover stays colour only. */
+  .desktop a[aria-current='page'] {
+    text-decoration: underline;
+    text-decoration-color: var(--ink);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.45em;
+  }
   summary {
     list-style: none;
     cursor: pointer;
-    font-weight: 600;
-    color: var(--pib-navy);
-    border: 1px solid var(--pib-line);
-    border-radius: var(--radius);
-    padding: 8px 14px;
-    min-height: 44px;
     display: flex;
     align-items: center;
+    min-height: 2.75rem;
+    padding-inline: 0.25rem;
   }
   summary::-webkit-details-marker {
     display: none;
   }
+  /* The second content line gives the sign an empty text alternative, so the control is read as
+     "Menu" and not "Menu plus"; the first line is the fallback for browsers without that syntax. */
+  summary::after {
+    content: '+';
+    content: '+' / '';
+    font-weight: 400;
+    font-size: 1rem;
+    letter-spacing: 0;
+    margin-left: 0.5rem;
+    width: 0.6em;
+    text-align: center;
+  }
   .mobile[open] summary {
-    background: var(--pib-cream);
+    color: var(--ink);
+  }
+  .mobile[open] summary::after {
+    content: '\2212';
+    content: '\2212' / '';
   }
   .mobile nav {
     position: absolute;
@@ -123,30 +167,43 @@ const nav = [
     right: 0;
     top: 100%;
     z-index: 5;
-    background: var(--pib-white);
-    border-bottom: 1px solid var(--pib-line);
-    padding: var(--space-2) var(--space-3) var(--space-3);
+    background: var(--paper);
+    border-bottom: 1px solid var(--rule);
+    padding: 0 var(--gutter) 0.5rem;
   }
+  .mobile li {
+    border-top: 1px solid var(--rule);
+  }
+  /* Spectral 19px rows */
   .mobile a {
-    display: block;
-    padding: 12px var(--space-2);
+    display: flex;
+    align-items: center;
+    min-height: 3rem;
+    font-size: var(--text-md);
     text-decoration: none;
-    font-weight: 600;
-    border-left: 3px solid transparent;
   }
   .mobile a[aria-current='page'] {
-    border-left-color: var(--pib-gold);
+    font-style: italic;
   }
-
-  @media (min-width: 760px) {
-    .brand img {
-      height: 36px;
+  @media (min-width: 52rem) {
+    .site-header {
+      position: sticky;
+      top: 0;
+      background: color-mix(in srgb, var(--paper) 94%, transparent);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
     }
     .desktop {
       display: block;
     }
     .mobile {
       display: none;
+    }
+    .brand img {
+      height: 2rem;
+    }
+    .brand span {
+      font-size: 1.125rem;
     }
   }
 </style>

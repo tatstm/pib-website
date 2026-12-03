@@ -1,20 +1,24 @@
 ---
+import { typo } from '../lib/typo';
+
 interface Props {
   sources: { label: string; url: string }[];
   /** inline: a compact run under a brief item. block: a numbered list at the end of a post. */
   variant?: 'inline' | 'block';
+  /** id for the block, so a page can link to its sources */
+  id?: string;
 }
-const { sources, variant = 'inline' } = Astro.props;
+const { sources, variant = 'inline', id } = Astro.props;
 ---
 
 {
   sources.length > 0 && (
-    <div class:list={['sources', variant]}>
+    <div class:list={['sources', variant]} id={id}>
       <span class="label">{sources.length === 1 ? 'Source' : 'Sources'}</span>
       <ol>
         {sources.map((s) => (
           <li>
-            <a href={s.url} rel="noopener">{s.label}</a>
+            <a href={s.url} rel="noopener">{typo(s.label)}</a>
           </li>
         ))}
       </ol>
@@ -23,53 +27,60 @@ const { sources, variant = 'inline' } = Astro.props;
 }
 
 <style>
-  .sources {
-    font-size: var(--text-small);
-    color: var(--pib-muted);
-  }
-  .label {
-    font-weight: 600;
-  }
-  ol {
-    margin: 0;
-    padding: 0;
-  }
   .inline {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 var(--space-2);
+    gap: 0 0.9rem;
     align-items: baseline;
+    margin-top: 0.5rem;
   }
   .inline ol {
     display: contents;
-    list-style: none;
     counter-reset: src;
   }
   .inline li {
     counter-increment: src;
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    color: var(--graphite);
+    font-variant-numeric: lining-nums;
   }
   .inline li::before {
-    content: counter(src) '. ';
+    content: counter(src) '\2002';
   }
   .inline a {
-    display: inline-block;
-    padding-block: 4px;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--ink);
   }
   .block {
-    border-top: 1px solid var(--pib-line);
-    margin-top: var(--space-5);
-    padding-top: var(--space-4);
-    font-size: var(--text-body);
+    border-top: 1px solid var(--rule);
+    margin-top: var(--space-7);
+    padding-top: var(--space-5);
   }
-  .block .label {
-    display: block;
-    color: var(--pib-navy);
-    margin-bottom: var(--space-2);
-  }
+  /* The block is reference matter, so it is set in the quiet sans voice and the links are only
+     underlined on hover or focus (every line in the list is a link). */
   .block ol {
-    padding-left: 1.4em;
+    list-style: decimal;
+    padding-left: 2em;
+    margin-top: var(--space-2);
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    line-height: 1.45;
+    font-variant-numeric: lining-nums tabular-nums;
   }
-  .block li + li {
-    margin-top: var(--space-1);
+  .block li::marker {
+    color: var(--graphite);
+  }
+  /* Each source is a full-width 44px tap target: one 20px line plus the padding. */
+  .block a {
+    display: block;
+    padding-block: 0.75rem;
+    text-decoration-color: var(--rule);
+  }
+  .block a:hover,
+  .block a:focus-visible {
+    text-decoration-color: var(--ink);
   }
 </style>

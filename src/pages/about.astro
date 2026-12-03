@@ -7,51 +7,52 @@ import logo from '../assets/brand/pib-logo.png';
 import { getBoard } from '../lib/content';
 import { site } from '../lib/site';
 
-const board = await getBoard();
-const students = board.filter((m) => m.data.role !== 'Faculty Adviser');
-const advisers = board.filter((m) => m.data.role === 'Faculty Adviser');
+// One list: students in their set order, then the faculty adviser, whose role label says who they are.
+const all = await getBoard();
+const isAdviser = (m: (typeof all)[number]) => m.data.role === 'Faculty Adviser';
+const board = [...all.filter((m) => !isAdviser(m)), ...all.filter(isAdviser)];
 ---
 
 <Base title="About" description="What the Public Issues Board does, and its neutrality and sourcing standard." section="about">
-  <div class="wrap wrap--reading">
+  <div class="wrap">
     <div class="page-head">
-      <Image class="logo" src={logo} alt="Public Issues Board" width={200} densities={[1, 2]} loading="eager" />
+      <Image class="logo" src={logo} alt="Public Issues Board" width={176} densities={[1, 2]} loading="eager" />
       <SectionTitle title="About PIB" level="h1" />
       <p class="lede">
         The Public Issues Board brings current affairs to Milton. We host Straus Dessert conversations with outside speakers, run discussions and tables in the Stu, and publish a short Weekly Brief on the news.
       </p>
     </div>
-
-    <section class="block">
-      <h2>Neutrality and sourcing</h2>
-      <blockquote>
-        The Public Issues Board is nonpartisan. Our Weekly Brief summarises the news from credible sources, links every source, and keeps facts separate from opinion. A second board member reads each brief before it goes up. Posts by individual members reflect their own views, not PIB's.
-      </blockquote>
-    </section>
   </div>
 
+  <section class="section section--rule">
+    <div class="wrap">
+      <div class="callout">
+        <h2 class="label">Neutrality and sourcing</h2>
+        <p>
+          The Public Issues Board is nonpartisan. Our Weekly Brief summarises the news from credible sources, links every source, and keeps facts separate from opinion. A second board member reads each brief before it goes up. Posts by individual members reflect their own views, not PIB’s.
+        </p>
+      </div>
+    </div>
+  </section>
+
   {
-    students.length > 0 && (
-      <section class="wrap block">
-        <h2>The board</h2>
-        <ul class="grid">{students.map((member) => <li><BoardCard member={member} /></li>)}</ul>
-      </section>
-    )
-  }
-  {
-    advisers.length > 0 && (
-      <section class="wrap block">
-        <h2>Faculty adviser</h2>
-        <ul class="grid">{advisers.map((member) => <li><BoardCard member={member} /></li>)}</ul>
+    board.length > 0 && (
+      <section class="section">
+        <div class="wrap">
+          <SectionTitle title="The Board" />
+          <ul class="board">{board.map((member) => <li><BoardCard member={member} /></li>)}</ul>
+        </div>
       </section>
     )
   }
 
   {
     site.email && (
-      <section class="wrap wrap--reading block">
-        <h2>Contact</h2>
-        <p>Write to us at <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+      <section class="section contact">
+        <div class="wrap">
+          <h2 class="label">Write to us</h2>
+          <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
+        </div>
       </section>
     )
   }
@@ -59,25 +60,57 @@ const advisers = board.filter((m) => m.data.role === 'Faculty Adviser');
 
 <style>
   .logo {
-    width: 200px;
+    width: 11rem;
     height: auto;
-    margin-bottom: var(--space-4);
+    margin: 0 auto var(--space-5);
   }
-  .page-head :global(.section-title) {
-    margin-bottom: 0;
+  .callout {
+    border: 1px solid var(--rule);
+    background: var(--paper-raised);
+    padding: var(--space-5);
+    max-width: var(--list);
+    margin-inline: auto;
   }
-  .block {
-    padding-block: var(--space-4);
+  .callout p {
+    font-size: var(--text-md);
+    line-height: 1.65;
+    margin-top: var(--space-2);
   }
-  .block h2 {
-    margin-bottom: var(--space-3);
+  /* On phones the box would squeeze the text to four words a line. The section's own hairlines
+     already frame the statement, so it sits directly on the paper. */
+  @media (max-width: 39.99rem) {
+    .callout {
+      border: 0;
+      background: none;
+      padding: 0;
+    }
   }
-  blockquote {
-    margin: 0;
-    padding: var(--space-3) var(--space-4);
-    background: var(--pib-cream);
-    border-left: 3px solid var(--pib-gold);
-    border-radius: 0 var(--radius) var(--radius) 0;
-    color: var(--pib-navy);
+  /* Every cell carries a hairline above and below, and cells overlap by that one pixel, so the
+     lines of neighbouring rows coincide and the last row is always closed, whatever the count. */
+  .board {
+    max-width: var(--list);
+    margin-inline: auto;
+    padding: 1px 0 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: var(--space-7);
+  }
+  .board li {
+    border-block: 1px solid var(--rule);
+    margin-top: -1px;
+  }
+  @media (min-width: 52rem) {
+    .board {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .contact {
+    text-align: center;
+  }
+  .contact a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-size: var(--text-md);
   }
 </style>

@@ -1,37 +1,56 @@
 /* Design tokens. Change colours, type and spacing here and nowhere else. */
 :root {
-  --pib-navy: #233254;
-  --pib-ink: #1f2430;
-  --pib-muted: #5b6475;
-  --pib-gold: #fbbd24;
-  --pib-orange: #f2a034;
-  --pib-cream: #fff6e5;
-  --pib-line: #e5e7eb;
-  --pib-white: #ffffff;
+  /* colour */
+  --paper: #faf8f3;        /* page, header, footer */
+  --paper-raised: #fffdf9; /* behind images, the one callout, the form iframe */
+  --ink: #1b1a17;          /* text, titles, primary button border, focus ring */
+  --graphite: #5e5a52;     /* labels, meta, bylines, numerals, summaries in lists */
+  --rule: #e6e1d6;         /* hairlines (decorative) */
+  --rule-strong: #8a8578;  /* link underlines, quiet button and iframe borders (non-text, 3.47:1) */
+  --horizon: #c2bfb6;      /* the gesture's arc and the end mark only */
+  --ember: #8a4b0f;        /* the one text accent: "live" labels only */
+  --sun: #f2a034;          /* logo orange. NEVER text. Only the seven rays of the gesture */
 
-  --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
-  --font-sans: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* type */
+  --font-serif: 'Spectral', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --font-sc: 'Spectral SC', 'Spectral', Georgia, serif;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 
-  --text-small: 0.875rem; /* 14 */
-  --text-body: 1.0625rem; /* 17 */
-  --text-h3: 1.25rem; /* 20 */
-  --text-h2: 1.625rem; /* 26 */
-  --text-h1: 2.125rem; /* 34 */
+  --text-xs: 0.75rem;     /* 12 labels */
+  --text-sm: 0.875rem;    /* 14 meta, buttons */
+  --text-base: 1.0625rem; /* 17 body */
+  --text-md: 1.1875rem;   /* 19 row titles, prose, lede */
+  --text-lg: clamp(1.3rem, 1.15rem + 0.7vw, 1.6rem);     /* 21 to 26 section titles */
+  --text-title: clamp(1.65rem, 1.1rem + 2.5vw, 2.7rem);  /* 27 to 43 event and post titles */
+  --text-2xl: clamp(1.9rem, 1.4rem + 2.6vw, 3rem);       /* 31 to 48 page titles */
+  --text-display: clamp(2.5rem, 1.2rem + 6.5vw, 5.5rem); /* 40 to 88 home nameplate */
 
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 16px;
-  --space-4: 24px;
-  --space-5: 40px;
-  --space-6: 64px;
+  /* space */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
 
-  --radius: 8px;
-  --width-reading: 720px;
-  --width-index: 1080px;
+  /* layout */
+  --gutter: 1rem;
+  --wrap: 72rem;
+  --list: 46rem;     /* every row list */
+  --measure: 38rem;  /* prose, calls to action */
+  --radius: 2px;     /* the only radius */
+  --lead: 2.75rem;   /* first column of a row: numeral or date */
+  --lead-gap: 0.75rem;
+  --header-h: 3.5rem;
 }
-
-@media (min-width: 900px) {
-  :root {
-    --text-h1: 2.75rem; /* 44 */
-  }
+@media (min-width: 40rem) {
+  :root { --gutter: 1.5rem; --lead: 3.5rem; --lead-gap: 1.5rem; }
+}
+@media (min-width: 52rem) {
+  :root { --header-h: 4.25rem; }
+}
+@media (min-width: 64rem) {
+  :root { --gutter: 2.5rem; }
 }

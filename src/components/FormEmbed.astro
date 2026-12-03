@@ -27,13 +27,15 @@ const { embedUrl, formUrl, title } = Astro.props;
 <style>
   .form-embed {
     display: grid;
-    gap: var(--space-3);
+    gap: var(--space-5);
+    justify-items: center;
   }
   iframe {
     width: 100%;
     height: 80vh;
-    min-height: 640px;
-    border: 1px solid var(--pib-line);
+    min-height: 40rem;
+    border: 1px solid var(--rule-strong);
     border-radius: var(--radius);
+    background: var(--paper-raised);
   }
 </style>

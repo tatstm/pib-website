@@ -1,62 +1,188 @@
 <div class="prose"><slot /></div>
 
 <style is:global>
+  /* 19px, easing down to 17px on the narrowest phones so a 288px column still holds a readable line. */
   .prose {
-    max-width: 68ch;
+    font-size: clamp(var(--text-base), 0.7rem + 1.8vw, var(--text-md));
+    line-height: 1.7;
+    max-width: var(--measure);
   }
   .prose > * + * {
-    margin-top: var(--space-3);
+    margin-top: 1.1em;
   }
   .prose h2 {
-    font-family: var(--font-serif);
-    margin-top: var(--space-5);
+    font-family: var(--font-sc);
+    font-size: var(--text-lg);
+    letter-spacing: 0.03em;
+    border-top: 1px solid var(--rule);
+    margin-top: 2.2em;
+    padding-top: 1.4em;
+  }
+  .prose h2:first-child {
+    border-top: 0;
+    margin-top: 0;
+    padding-top: 0;
   }
   .prose h3 {
-    margin-top: var(--space-4);
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--graphite);
+    margin-top: 2em;
   }
   .prose ul,
   .prose ol {
-    padding-left: 1.4em;
-    margin-bottom: 0;
+    padding-left: 1.2em;
+  }
+  .prose ul {
+    list-style: disc;
+  }
+  .prose ol {
+    list-style: decimal;
   }
   .prose li + li {
-    margin-top: var(--space-1);
+    margin-top: 0.4em;
   }
   .prose blockquote {
-    margin-inline: 0;
-    padding: var(--space-3) var(--space-4);
-    background: var(--pib-cream);
-    border-left: 3px solid var(--pib-gold);
-    border-radius: 0 var(--radius) var(--radius) 0;
-    color: var(--pib-navy);
+    padding-left: 1.25rem;
+    border-left: 1px solid var(--rule-strong);
+    font-style: italic;
   }
   .prose blockquote > * + * {
-    margin-top: var(--space-2);
+    margin-top: 0.8em;
   }
   .prose img {
-    border-radius: var(--radius);
-    border: 1px solid var(--pib-line);
+    background: var(--paper-raised);
+    border: 1px solid var(--rule);
   }
   .prose hr {
     border: 0;
-    border-top: 1px solid var(--pib-line);
-    margin-block: var(--space-5);
+    border-top: 1px solid var(--rule-strong);
+    width: 3rem;
+    margin: 2.5rem auto;
   }
   .prose code {
-    font-size: 0.9em;
-    background: var(--pib-cream);
-    padding: 1px 5px;
-    border-radius: 4px;
+    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    font-size: 0.85em;
   }
+  /* A code block keeps its own lines and scrolls inside its box, so one long line never widens the page.
+     The Markdown highlighter writes a dark theme into inline styles; !important is the only way to
+     keep the block on paper and in ink like everything else. */
+  .prose pre {
+    max-width: 100%;
+    overflow-x: auto;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--rule);
+    background: var(--paper-raised) !important;
+    color: var(--ink) !important;
+    line-height: 1.5;
+    font-size: var(--text-sm);
+  }
+  .prose pre code {
+    font-size: inherit;
+  }
+  .prose pre span {
+    color: inherit !important;
+  }
+  /* Tables scroll sideways inside their own box on narrow screens, so the page never does. */
   .prose table {
     display: block;
     overflow-x: auto;
     border-collapse: collapse;
+    font-size: var(--text-base);
+    line-height: 1.5;
+    font-variant-numeric: lining-nums tabular-nums;
   }
   .prose th,
   .prose td {
-    border: 1px solid var(--pib-line);
-    padding: var(--space-2) var(--space-3);
+    border-bottom: 1px solid var(--rule);
+    padding: 0.65rem 0.75rem;
     text-align: left;
+    vertical-align: top;
+  }
+  .prose :is(th, td):first-child {
+    padding-left: 0;
+  }
+  .prose :is(th, td):last-child {
+    padding-right: 0;
+  }
+  .prose th {
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--graphite);
+    vertical-align: bottom;
+    border-bottom-color: var(--rule-strong);
+  }
+  /* Phones: a table becomes a list of rows in the site's own row style. The first column is the
+     lead and the other cells stack beside it; the last of three or more is set in the quiet meta
+     voice, so an outcome reads apart from the description above it. The header row no longer sits
+     over anything, so it is hidden from sight and kept for screen readers. Wider screens (and
+     browsers without subgrid) keep the real table. */
+  @media (max-width: 39.99rem) {
+    @supports (grid-template-columns: subgrid) {
+      .prose table {
+        overflow-x: visible;
+        border-top: 1px solid var(--rule-strong);
+      }
+      .prose thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .prose tbody {
+        display: grid;
+        grid-template-columns: fit-content(40%) minmax(0, 1fr);
+      }
+      .prose tbody tr {
+        display: grid;
+        grid-column: 1 / -1;
+        grid-template-columns: subgrid;
+        padding-block: 0.85rem;
+        border-bottom: 1px solid var(--rule);
+      }
+      .prose td {
+        display: block;
+        grid-column: 2;
+        border: 0;
+        padding: 0;
+      }
+      .prose td:first-child {
+        grid-column: 1;
+        grid-row: 1 / span 12;
+        min-width: var(--lead);
+        padding-right: var(--lead-gap);
+        color: var(--graphite);
+      }
+      .prose td:first-child:last-child {
+        grid-column: 1 / -1;
+        padding-right: 0;
+        color: inherit;
+      }
+      .prose td:nth-child(n + 3) {
+        margin-top: 0.35rem;
+      }
+      .prose td:nth-child(n + 3):last-child {
+        font-family: var(--font-sans);
+        font-size: var(--text-sm);
+        color: var(--graphite);
+      }
+    }
+  }
+  /* Narrow columns hyphenate long words rather than leave a ragged edge (the page declares lang="en"). */
+  @media (max-width: 30rem) {
+    .prose p,
+    .prose li {
+      -webkit-hyphens: auto;
+      hyphens: auto;
+      hyphenate-limit-chars: 10 4 4;
+    }
   }
 </style>

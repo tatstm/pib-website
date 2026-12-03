@@ -1,21 +1,20 @@
 ---
-import '@fontsource/source-sans-3/latin-400.css';
-import '@fontsource/source-sans-3/latin-600.css';
-import '@fontsource/source-serif-4/latin-600.css';
+import '../styles/fonts.css';
 import '../styles/global.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import { site, href, isPreviewBuild } from '../lib/site';
+import { typo } from '../lib/typo';
 
 interface Props {
   title?: string;
   description?: string;
-  /** Nav section to underline: brief, events, posts, about, get-involved */
+  /** Nav section to mark as current: brief, events, posts, about, get-involved */
   section?: string;
   ogType?: 'website' | 'article';
 }
 const { title, description = site.description, section, ogType = 'website' } = Astro.props;
-const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.school}`;
+const fullTitle = title ? `${typo(title)} · ${site.name}` : `${site.name} · ${site.school}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const og = new URL(href('/og.png'), Astro.site);
 ---
@@ -32,9 +31,9 @@ const og = new URL(href('/og.png'), Astro.site);
     <link rel="icon" type="image/png" sizes="32x32" href={href('/favicon-32.png')} />
     <link rel="apple-touch-icon" href={href('/apple-touch-icon.png')} />
     <link rel="manifest" href={href('/site.webmanifest')} />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#faf8f3" />
     <meta property="og:site_name" content={site.name} />
-    <meta property="og:title" content={title ?? site.name} />
+    <meta property="og:title" content={typo(title) ?? site.name} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content={ogType} />
     <meta property="og:url" content={canonical} />
@@ -48,7 +47,7 @@ const og = new URL(href('/og.png'), Astro.site);
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    {isPreviewBuild && <p class="preview-note">Preview build. Entries marked [SAMPLE] are placeholders and never appear on the real site.</p>}
+    {isPreviewBuild && <aside class="preview-note" aria-label="Preview notice">Preview build. Entries marked [SAMPLE] are placeholders and never appear on the real site.</aside>}
     <SiteHeader section={section} />
     <main id="main">
       <slot />
@@ -59,10 +58,13 @@ const og = new URL(href('/og.png'), Astro.site);
 
 <style>
   .preview-note {
-    background: var(--pib-cream);
-    color: var(--pib-navy);
-    font-size: var(--text-small);
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    letter-spacing: 0.04em;
+    line-height: 1.5;
+    color: var(--graphite);
     text-align: center;
-    padding: var(--space-1) var(--space-3);
+    padding: 0.4rem var(--gutter);
+    border-bottom: 1px dashed var(--rule-strong); /* the only dashed line on the site: "not final" */
   }
 </style>

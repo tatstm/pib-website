@@ -3,100 +3,125 @@ import { Image } from 'astro:assets';
 import Tag from './Tag.astro';
 import type { Event } from '../lib/content';
 import { SERIES_LABEL } from '../lib/content';
-import { eventDayNum, eventMonth, eventYear, eventTime, eventDateTimeAttr } from '../lib/dates';
+import { eventDayNum, eventMonth, eventYear, eventTime, eventDateTimeAttr, eventWeekdayDate, isThisYear } from '../lib/dates';
 import { href } from '../lib/site';
+import { typo, keepRanges } from '../lib/typo';
 
 interface Props {
   event: Event;
   heading?: 'h2' | 'h3';
+  /** row: a line in a list. feature: the poster treatment (falls back to a row when there is no poster). */
+  variant?: 'row' | 'feature';
+  /** true for upcoming events: ember series label */
+  live?: boolean;
 }
-const { event, heading: H = 'h3' } = Astro.props;
+const { event, heading: H = 'h3', variant = 'row', live = false } = Astro.props;
 const e = event.data;
-const time = eventTime(e);
+const rawTime = eventTime(e);
+const time = rawTime && keepRanges(rawTime);
+const url = href(`/events/${event.id}/`);
+const lead = e.speakers?.[0];
+// The italic line names the speaker; an event with partners and no speaker names the partners.
+const byline = lead ? `${lead.name}, ${lead.role}` : e.partners?.length ? `With ${e.partners.join(', ')}` : undefined;
+const title = typo(e.title);
+const meta = [time, typo(e.location)].filter(Boolean);
 ---
 
-<article class="card event-card">
-  <div class="date">
-    <time datetime={eventDateTimeAttr(e.start)}>
-      <span class="month">{eventMonth(e.start)}</span>
-      <span class="day">{eventDayNum(e.start)}</span>
-      <span class="year">{eventYear(e.start)}</span>
-    </time>
-  </div>
-  <div class="body">
-    <Tag>{SERIES_LABEL[e.series]}</Tag>
-    <H class="title"><a href={href(`/events/${event.id}/`)}>{e.title}</a></H>
-    <p class="meta">{[time, e.location].filter(Boolean).join(' · ')}</p>
-  </div>
-  {e.poster && <Image class="thumb" src={e.poster} alt="" width={72} densities={[1, 2]} />}
-</article>
+{
+  variant === 'feature' && e.poster ? (
+    <article class="feature">
+      <div class="feature__poster">
+        <Image class="sheet" src={e.poster} alt="" width={304} densities={[1, 2]} />
+      </div>
+      <div>
+        <Tag live={live}>{SERIES_LABEL[e.series]}</Tag>
+        <H class="feature__title title-article"><a href={url}>{title}</a></H>
+        {byline && <p class="byline">{typo(byline)}</p>}
+        <p class="lede">{typo(e.summary)}</p>
+        <dl class="facts">
+          <div><dt class="label">Date</dt><dd><time datetime={eventDateTimeAttr(e.start)}>{eventWeekdayDate(e.start)}</time></dd></div>
+          {time && <div><dt class="label">Time</dt><dd>{time}</dd></div>}
+          <div><dt class="label">Location</dt><dd>{typo(e.location)}</dd></div>
+        </dl>
+        <p class="feature__action"><a class="button" href={url}>Event details<span class="visually-hidden">: {title}</span></a></p>
+      </div>
+    </article>
+  ) : (
+    <article class:list={['row', { 'row--thumb': !!e.poster }]}>
+      <time class="row__date" datetime={eventDateTimeAttr(e.start)}>
+        <span class="label">{eventMonth(e.start)}</span>
+        <span class="row__day">{eventDayNum(e.start)}</span>
+        {!isThisYear(eventYear(e.start)) && <span class="label">{eventYear(e.start)}</span>}
+      </time>
+      <div class="row__body">
+        <Tag live={live}>{SERIES_LABEL[e.series]}</Tag>
+        <H class="row__title"><a href={url}>{title}</a></H>
+        {byline && <p class="row__by">{typo(byline)}</p>}
+        <p class="row__meta meta dots"><span>{meta.map((m) => <span>{m}</span>)}</span></p>
+      </div>
+      {e.poster && <Image class="row__thumb" src={e.poster} alt="" width={72} densities={[1, 2]} />}
+    </article>
+  )
+}
 
 <style>
-  .event-card {
-    display: flex;
-    gap: var(--space-3);
-    padding: var(--space-3);
-    align-items: flex-start;
+  /* Like a row, the whole feature is one link: the title's link is stretched over it, so the poster
+     is clickable without a second, unnamed link. The button stays above the stretched link. */
+  .feature {
     position: relative;
-  }
-  .date time {
     display: grid;
-    justify-items: center;
-    min-width: 56px;
-    padding: var(--space-2);
-    background: var(--pib-cream);
-    border-radius: var(--radius);
-    color: var(--pib-navy);
-    line-height: 1.15;
+    gap: var(--space-6);
+    max-width: 60rem;
+    margin-inline: auto;
   }
-  .month {
-    font-size: var(--text-small);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+  .feature__poster {
+    display: block;
+    width: min(100%, 16rem);
+    margin-inline: auto;
   }
-  .day {
-    font-family: var(--font-serif);
-    font-weight: 600;
-    font-size: var(--text-h2);
+  .feature__poster img {
+    width: 100%;
   }
-  .year {
-    font-size: 0.75rem;
+  .feature__title {
+    margin-top: 0.6rem;
   }
-  .body {
-    display: grid;
-    gap: var(--space-2);
-    justify-items: start;
-    flex: 1;
-    min-width: 0;
-  }
-  .title {
-    font-size: var(--text-h3);
-    line-height: 1.3;
-  }
-  .title a {
+  .feature__title a {
     text-decoration: none;
   }
-  /* Whole card is the link target. */
-  .title a::after {
+  .feature__title a::after {
     content: '';
     position: absolute;
     inset: 0;
-    border-radius: var(--radius);
   }
-  .event-card:hover .title a {
+  .feature:hover .feature__title a {
     text-decoration: underline;
+    text-decoration-color: var(--ink);
+    text-decoration-thickness: 1px;
   }
-  .thumb {
-    width: 56px;
-    height: auto;
-    border-radius: 4px;
-    border: 1px solid var(--pib-line);
-    flex: none;
+  .byline {
+    margin-top: 0.6rem;
   }
-  @media (max-width: 380px) {
-    .thumb {
-      display: none;
+  .lede {
+    max-width: var(--measure);
+    margin-top: 1rem;
+  }
+  .facts {
+    margin-top: var(--space-5);
+  }
+  .feature__action {
+    margin-top: var(--space-5);
+  }
+  .feature__action a {
+    position: relative;
+  }
+  @media (min-width: 48rem) {
+    .feature {
+      grid-template-columns: minmax(0, 19rem) minmax(0, 1fr);
+      gap: var(--space-8);
+      align-items: center;
+    }
+    .feature__poster {
+      width: 100%;
     }
   }
 </style>

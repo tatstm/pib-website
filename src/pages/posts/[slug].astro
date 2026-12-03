@@ -5,9 +5,11 @@ import Base from '../../layouts/Base.astro';
 import Tag from '../../components/Tag.astro';
 import Prose from '../../components/Prose.astro';
 import SourceList from '../../components/SourceList.astro';
+import Sunrise from '../../components/Sunrise.astro';
 import { getPosts, getEvents, POST_TYPE_LABEL } from '../../lib/content';
 import { longDate, isoDate } from '../../lib/dates';
 import { href } from '../../lib/site';
+import { typo } from '../../lib/typo';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
@@ -20,33 +22,51 @@ export async function getStaticPaths() {
 const { post, event } = Astro.props;
 const p = post.data;
 const { Content } = await render(post);
+const sourceCount = p.sources?.length ?? 0;
 ---
 
 <Base title={p.title} description={p.summary} section="posts" ogType="article">
   <article class="wrap wrap--reading">
-    <header class="page-head">
+    <header class="post-head">
       <Tag href={href(`/posts/type/${p.type}/`)}>{POST_TYPE_LABEL[p.type]}</Tag>
-      <h1>{p.title}</h1>
+      <h1 class="title-article">{typo(p.title)}</h1>
+      <p class="byline">By {typo(p.authors.join(', '))}</p>
       <p class="meta">
-        <time datetime={isoDate(p.date)}>{longDate(p.date)}</time> · By {p.authors.join(', ')}
+        <time class="nowrap" datetime={isoDate(p.date)}>{longDate(p.date)}</time>
+        {sourceCount > 0 && <span class="nowrap"> · <a href="#sources">{sourceCount} {sourceCount === 1 ? 'source' : 'sources'}</a></span>}
       </p>
-      {event && <p class="meta">About the event: <a href={href(`/events/${event.id}/`)}>{event.data.title}</a></p>}
+      {event && <p class="meta">About the event: <a href={href(`/events/${event.id}/`)}>{typo(event.data.title)}</a></p>}
     </header>
-    {p.cover && <Image class="cover" src={p.cover} alt={p.coverAlt ?? ''} width={720} densities={[1, 2]} loading="eager" />}
+    {p.cover && <Image class="post-cover sheet" src={p.cover} alt={p.coverAlt ?? ''} width={608} densities={[1, 2]} loading="eager" />}
     <Prose><Content /></Prose>
-    {p.sources && <SourceList sources={p.sources} variant="block" />}
+    {p.sources && <SourceList sources={p.sources} variant="block" id="sources" />}
+    <Sunrise mark />
+    <p class="more"><a class="text-link" href={href('/posts/')}>All posts</a></p>
   </article>
 </Base>
 
 <style>
-  .page-head {
-    display: grid;
-    gap: var(--space-2);
-    justify-items: start;
+  .post-head {
+    text-align: center;
+    padding-block: var(--space-7) var(--space-6);
   }
-  .cover {
-    border-radius: var(--radius);
-    margin-bottom: var(--space-4);
+  .post-head .title-article {
+    margin-top: 0.25rem;
+  }
+  .post-head .byline {
+    margin-top: var(--space-3);
+  }
+  .post-head .meta {
+    margin-top: 0.35rem;
+  }
+  .post-head .meta a {
+    display: inline-block;
+    padding-block: 0.75rem;
+    margin-block: -0.75rem;
+    color: var(--ink);
+  }
+  .post-cover {
     width: 100%;
+    margin-bottom: var(--space-6);
   }
 </style>
