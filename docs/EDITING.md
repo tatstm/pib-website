@@ -49,7 +49,19 @@ The day after the event, it moves from "Upcoming" to "Past" by itself.
 
 ## Update the board (each September)
 
-Open **Board**. Add new members, and switch **On the board now** off for people who have left. Do not delete them. Add a name or photo only with that person's consent. Without a photo the site shows their initials.
+Open **Board**. Add new members, and switch **On the board now** off for people who have left. Do not delete them. Add a name only with that person's consent. The About page lists names, roles and class years; it does not show portraits.
+
+## Add photos (optional)
+
+The site works with no photos at all. When you have some (for example from PIB's Instagram), open **Site settings** and add them under **Photos**. Each photo needs:
+
+- **Image**: upload the file. Landscape photos work best; they are cropped to 4:3.
+- **Alt text**: one sentence saying what the photo shows, for someone who cannot see it.
+- **Caption** (optional): a short line shown under the photo, such as "Straus Dessert, October 2026".
+
+The **first** photo appears beside the headline on the home page. **All** photos appear in a grid on the About page. Remove every photo and both places disappear again. Only use photos the people in them have agreed to.
+
+If you edit files directly instead: put the image in `src/assets/photos/` and list it under `photos:` in `src/data/site.yaml` (the file shows an example).
 
 ## Drafts
 

@@ -1,0 +1,30 @@
+---
+/**
+ * The site's signature: a label rail (columns 1 to 3) beside a field (columns 4 to 12).
+ * The rail holds the heading, one fact and the section's "all" link, and stays in view
+ * while a long field scrolls. Below 58rem the rail stacks above the field.
+ */
+interface Props {
+  title: string;
+  id?: string;
+  /** Rail link, e.g. "All events" */
+  linkLabel?: string;
+  linkHref?: string;
+  /** Less bottom padding, for a section that only holds a line or two. */
+  short?: boolean;
+}
+const { title, id, linkLabel, linkHref, short = false } = Astro.props;
+---
+
+<section class:list={['sec', { 'sec--short': short }]} id={id}>
+  <div class="wrap grid">
+    <div class="sec-head">
+      <h2>{title}</h2>
+      {Astro.slots.has('fact') && <p class="meta"><slot name="fact" /></p>}
+      {linkHref && <a class="link" href={linkHref}><span class="t">{linkLabel}</span><span class="arrow" aria-hidden="true">→</span></a>}
+    </div>
+    <div class="sec-body">
+      <slot />
+    </div>
+  </div>
+</section>

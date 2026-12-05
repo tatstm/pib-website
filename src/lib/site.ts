@@ -12,12 +12,22 @@ const schema = z.object({
   formUrl: z.string(),
   formEmbedUrl: z.string(),
   footerLine: z.string(),
+  // Optional photos (home hero and About). Empty by default: nothing renders until one is added.
+  photos: z
+    .array(
+      z.object({
+        image: z.string().min(1, 'Each photo needs an image file from src/assets/photos.'),
+        alt: z.string().min(1, 'Each photo needs alt text describing it.'),
+        caption: z.string().optional(),
+      }),
+    )
+    .nullish(),
 });
 
 const raw = schema.parse(parse(readFileSync('src/data/site.yaml', 'utf8')));
 
 const isTodo = (v: string) => !v.trim() || v.trim().toUpperCase().startsWith('TODO');
-const todo = Object.entries(raw).filter(([, v]) => isTodo(v)).map(([k]) => k);
+const todo = Object.entries(raw).filter(([, v]) => typeof v === 'string' && isTodo(v)).map(([k]) => k);
 if (todo.length) {
   // Warn, never fail: the site hides whatever is not filled in yet.
   console.warn(`\n[pib] src/data/site.yaml still has TODO values: ${todo.join(', ')}. Those links are hidden until they are filled in.\n`);
@@ -35,6 +45,8 @@ export const site = {
   instagramUrl: opt(raw.instagramUrl),
   formUrl: opt(raw.formUrl),
   formEmbedUrl: opt(raw.formEmbedUrl),
+  /** Raw photo entries; src/lib/photos.ts turns them into optimised images. */
+  photos: raw.photos ?? [],
 };
 
 /** Drafts show in dev, and in preview builds that set PIB_SHOW_DRAFTS=true. Never on the real site. */

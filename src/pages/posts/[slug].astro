@@ -2,71 +2,95 @@
 import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import Tag from '../../components/Tag.astro';
+import Crumbs from '../../components/Crumbs.astro';
 import Prose from '../../components/Prose.astro';
 import SourceList from '../../components/SourceList.astro';
-import Sunrise from '../../components/Sunrise.astro';
-import { getPosts, getEvents, POST_TYPE_LABEL } from '../../lib/content';
+import Toc from '../../components/Toc.astro';
+import EventRow from '../../components/EventRow.astro';
+import { getPosts, getEvents, POST_TYPE_LABEL, POST_TYPE_PLURAL, plural } from '../../lib/content';
 import { longDate, isoDate } from '../../lib/dates';
 import { href } from '../../lib/site';
 import { typo } from '../../lib/typo';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
-  const { all } = await getEvents();
-  return posts.map((post) => ({
+  const { all, upcoming } = await getEvents();
+  return posts.map((post, i) => ({
     params: { slug: post.id },
-    props: { post, event: all.find((e) => e.id === post.data.event) },
+    props: {
+      post,
+      newer: posts[i - 1],
+      older: posts[i + 1],
+      event: all.find((e) => e.id === post.data.event),
+      eventLive: upcoming.some((u) => u.id === post.data.event),
+    },
   }));
 }
-const { post, event } = Astro.props;
+const { post, newer, older, event, eventLive } = Astro.props;
 const p = post.data;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
 const sourceCount = p.sources?.length ?? 0;
+const minutes = Math.max(1, Math.round((post.body ?? '').split(/\s+/).filter(Boolean).length / 220));
+// The rail lists the h2s. Short posts (fewer than three sections) have no contents list.
+const sections = headings.filter((h) => h.depth === 2).map((h) => ({ label: typo(h.text), target: h.slug }));
+const toc = sections.length >= 3 ? [...sections, ...(sourceCount > 0 ? [{ label: 'Sources', target: 'sources' }] : [])] : [];
 ---
 
 <Base title={p.title} description={p.summary} section="posts" ogType="article">
-  <article class="wrap wrap--reading">
-    <header class="post-head">
-      <Tag href={href(`/posts/type/${p.type}/`)}>{POST_TYPE_LABEL[p.type]}</Tag>
-      <h1 class="title-article">{typo(p.title)}</h1>
-      <p class="byline">By {typo(p.authors.join(', '))}</p>
-      <p class="meta">
-        <time class="nowrap" datetime={isoDate(p.date)}>{longDate(p.date)}</time>
-        {sourceCount > 0 && <span class="nowrap"> · <a href="#sources">{sourceCount} {sourceCount === 1 ? 'source' : 'sources'}</a></span>}
-      </p>
-      {event && <p class="meta">About the event: <a href={href(`/events/${event.id}/`)}>{typo(event.data.title)}</a></p>}
+  <article>
+    <div class="wrap art-crumbs">
+      <Crumbs trail={[{ label: 'Posts', path: '/posts/' }, { label: POST_TYPE_PLURAL[p.type], path: `/posts/type/${p.type}/` }]} />
+    </div>
+    <header class="wrap grid art-head">
+      <div class="tags"><p class="tag">{POST_TYPE_LABEL[p.type]}</p></div>
+      <h1>{typo(p.title)}</h1>
+      <p class="lede">{typo(p.summary)}</p>
     </header>
-    {p.cover && <Image class="post-cover sheet" src={p.cover} alt={p.coverAlt ?? ''} width={608} densities={[1, 2]} loading="eager" />}
-    <Prose><Content /></Prose>
-    {p.sources && <SourceList sources={p.sources} variant="block" id="sources" />}
-    <Sunrise mark />
-    <p class="more"><a class="text-link" href={href('/posts/')}>All posts</a></p>
+    <div class="facts">
+      <dl class="wrap">
+        <div><dt>Written by</dt><dd>{typo(p.authors.join(', '))}</dd></div>
+        <div><dt>Published</dt><dd><time datetime={isoDate(p.date)}>{longDate(p.date)}</time></dd></div>
+        <div><dt>Reading time</dt><dd>{plural(minutes, 'minute')}</dd></div>
+        {sourceCount > 0 && <div><dt>Sources</dt><dd><a href="#sources">{sourceCount} listed below</a></dd></div>}
+        {sourceCount === 0 && event && <div><dt>About the event</dt><dd><a href={href(`/events/${event.id}/`)}>{typo(event.data.title)}</a></dd></div>}
+      </dl>
+    </div>
+    <div class="wrap grid art-body">
+      <div class="art-rail">
+        {toc.length > 0 && <Toc title={`In this ${POST_TYPE_LABEL[p.type].toLowerCase().replace('straus ', '')}`} items={toc} />}
+        <a class="link" href={href('/posts/')}><span class="t">All posts</span><span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+      <div class="art-main">
+        <Prose lead>
+          {p.cover && <Image src={p.cover} alt={p.coverAlt ?? ''} width={656} densities={[1, 2]} loading="eager" />}
+          <Content />
+        </Prose>
+        {p.sources && <SourceList sources={p.sources} />}
+      </div>
+    </div>
   </article>
-</Base>
 
-<style>
-  .post-head {
-    text-align: center;
-    padding-block: var(--space-7) var(--space-6);
+  {
+    event && (
+      <aside class="related" aria-label="The event this post is about">
+        <div class="wrap grid">
+          <div class="sec-head"><h2>The event</h2></div>
+          <div class="sec-body"><EventRow event={event} live={eventLive} /></div>
+        </div>
+      </aside>
+    )
   }
-  .post-head .title-article {
-    margin-top: 0.25rem;
-  }
-  .post-head .byline {
-    margin-top: var(--space-3);
-  }
-  .post-head .meta {
-    margin-top: 0.35rem;
-  }
-  .post-head .meta a {
-    display: inline-block;
-    padding-block: 0.75rem;
-    margin-block: -0.75rem;
-    color: var(--ink);
-  }
-  .post-cover {
-    width: 100%;
-    margin-bottom: var(--space-6);
-  }
-</style>
+
+  <div class="pager-sec">
+    <nav class="wrap pager" aria-label="More posts">
+      {older && <a href={href(`/posts/${older.id}/`)}><span class="meta">Older post · {POST_TYPE_LABEL[older.data.type]}</span><b>{typo(older.data.title)}</b></a>}
+      {
+        newer ? (
+          <a class="end" href={href(`/posts/${newer.id}/`)}><span class="meta">Newer post · {POST_TYPE_LABEL[newer.data.type]}</span><b>{typo(newer.data.title)}</b></a>
+        ) : (
+          <a class="end" href={href('/posts/')}><span class="meta">Back to</span><b>All posts <span class="arrow" aria-hidden="true">→</span></b></a>
+        )
+      }
+    </nav>
+  </div>
+</Base>

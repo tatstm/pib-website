@@ -1,26 +1,22 @@
 ---
-import Tag from './Tag.astro';
-import SourceList from './SourceList.astro';
 import { typo } from '../lib/typo';
 
 interface Props {
   item: { headline: string; summary: string; category?: string; sources: { label: string; url: string }[] };
   number: number;
-  heading?: 'h2' | 'h3';
-  /** When set, render the compact teaser row and link the headline here. */
-  href?: string;
 }
-const { item, number, heading: H = 'h3', href } = Astro.props;
-const n = item.sources.length;
+const { item, number } = Astro.props;
 ---
 
-<article class:list={['row', href ? 'row--aside' : 'row--full']} id={href ? undefined : `item-${number}`}>
-  <span class="row__num" aria-hidden="true">{number}</span>
-  <div class="row__body">
-    {item.category && <Tag>{item.category}</Tag>}
-    <H class="row__title">{href ? <a href={href}>{typo(item.headline)}</a> : typo(item.headline)}</H>
-    <p class="row__sum">{typo(item.summary)}</p>
-    {!href && <SourceList sources={item.sources} />}
+<article id={`item-${number}`}>
+  <span class="n" aria-hidden="true">{String(number).padStart(2, '0')}</span>
+  <div>
+    {item.category && <p class="tag">{item.category}</p>}
+    <h2>{typo(item.headline)}</h2>
+    <p class="sum">{typo(item.summary)}</p>
+    <dl class="srcs">
+      <dt>{item.sources.length === 1 ? 'Source' : 'Sources'}</dt>
+      {item.sources.map((s) => <dd><a href={s.url} rel="noopener">{typo(s.label)}</a></dd>)}
+    </dl>
   </div>
-  {href && <p class="row__aside meta">{n} {n === 1 ? 'source' : 'sources'}</p>}
 </article>

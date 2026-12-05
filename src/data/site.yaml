@@ -5,7 +5,15 @@ school: Milton Academy
 mission: Bringing national and global conversations to Milton.
 description: Milton Academy's Public Issues Board hosts Straus Dessert conversations with outside speakers, runs campus discussions and publishes a short Weekly Brief on the news.
 email: TODO
-instagramUrl: TODO
+instagramUrl: "https://www.instagram.com/miltonacadpublicissuesboard/"
 formUrl: TODO
 formEmbedUrl: TODO
 footerLine: Student-run. Posts reflect their authors' views.
+# Optional photos. The first one appears beside the headline on the home page and all of them
+# appear in a grid on the About page. Put the image files in src/assets/photos/ and list them:
+#   photos:
+#     - image: straus-dessert-2026.jpg
+#       alt: Students listening to a speaker at a Straus Dessert.
+#       caption: Straus Dessert, October 2026
+# An empty list (photos: []) shows no photos anywhere.
+photos: []

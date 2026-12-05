@@ -1,0 +1,28 @@
+---
+import { site, href } from '../lib/site';
+
+// The one large area of colour. Used once per page at most (home, about).
+// A button only promises what exists: no form wording until a form address is set in site.yaml.
+const hasForm = !!(site.formUrl || site.formEmbedUrl);
+---
+
+<section class="join" aria-labelledby="join-h">
+  <div class="wrap grid">
+    <div class="join-text">
+      <p class="k">Get involved</p>
+      <h2 id="join-h">
+        {hasForm ? 'Tell us what you thought of an event, or suggest a speaker or a topic.' : 'Come to a Straus Dessert or stop by a table in the Stu and talk to a board member.'}
+      </h2>
+    </div>
+    <div class="btn-row">
+      {
+        hasForm ? (
+          <a class="btn" href={href('/get-involved/')}>Open the form<span class="arrow" aria-hidden="true">→</span></a>
+        ) : (
+          <a class="btn" href={href('/get-involved/#join')}>Join PIB<span class="arrow" aria-hidden="true">→</span></a>
+        )
+      }
+      {site.instagramUrl && <a class="btn btn--line" href={site.instagramUrl} rel="noopener">Instagram</a>}
+    </div>
+  </div>
+</section>

@@ -2,10 +2,10 @@
 import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import Tag from '../../components/Tag.astro';
+import Crumbs from '../../components/Crumbs.astro';
 import Prose from '../../components/Prose.astro';
-import { getEvents, getPosts, SERIES_LABEL } from '../../lib/content';
-import { eventWeekdayDate, eventTime, eventDateTimeAttr } from '../../lib/dates';
+import { getEvents, getPosts, SERIES_LABEL, eventPlace } from '../../lib/content';
+import { eventWeekdayDate, eventTime, eventDateTimeAttr, eventDayNum, eventMonth, eventYear } from '../../lib/dates';
 import { href } from '../../lib/site';
 import { typo, keepRanges } from '../../lib/typo';
 
@@ -25,131 +25,62 @@ const { event, recap, live } = Astro.props;
 const e = event.data;
 const rawTime = eventTime(e);
 const time = rawTime && keepRanges(rawTime);
+const place = eventPlace(e.location, live);
 const { Content } = await render(event);
+const hasBody = !!event.body?.trim();
 ---
 
 <Base title={e.title} description={e.summary} section="events" ogType="article">
-  <article class="wrap event" class:list={{ 'has-poster': !!e.poster }}>
-    <header class="event__head">
-      <p class="crumbs">
-        <a class="label" href={href('/events/')}>Events</a>
-        <span class="label" aria-hidden="true">·</span>
-        <Tag live={live}>{SERIES_LABEL[e.series]}</Tag>
-      </p>
-      <h1 class="title-article">{typo(e.title)}</h1>
+  <article>
+    <div class="wrap art-crumbs"><Crumbs trail={[{ label: 'Events', path: '/events/' }]} /></div>
+    <header class="wrap grid art-head art-head--page">
+      <div class="tags">{live ? <p class="tag tag--live">Coming up · {SERIES_LABEL[e.series]}</p> : <p class="tag">{SERIES_LABEL[e.series]}</p>}</div>
+      <h1>{typo(e.title)}</h1>
+      <p class="lede">{typo(e.summary)}</p>
     </header>
 
-    <dl class="facts">
-      <div><dt class="label">Date</dt><dd><time datetime={eventDateTimeAttr(e.start)}>{eventWeekdayDate(e.start)}</time></dd></div>
-      {time && <div><dt class="label">Time</dt><dd>{time}</dd></div>}
-      <div><dt class="label">Location</dt><dd>{typo(e.location)}</dd></div>
-      {e.partners && e.partners.length > 0 && <div><dt class="label">With</dt><dd>{typo(e.partners.join(', '))}</dd></div>}
-    </dl>
-
-    {e.poster && <Image class="event__poster sheet" src={e.poster} alt={e.posterAlt ?? ''} width={320} densities={[1, 2]} loading="eager" />}
-
-    <div class="event__body">
-      {event.body?.trim() ? <Prose><Content /></Prose> : <p class="lede">{typo(e.summary)}</p>}
-      {
-        e.speakers && e.speakers.length > 0 && (
-          <section class="speakers">
-            <h2 class="title-section">{e.speakers.length === 1 ? 'Speaker' : 'Speakers'}</h2>
-            <ul>
-              {e.speakers.map((s) => (
-                <li>
-                  <h3>{s.link ? <a href={s.link} rel="noopener">{typo(s.name)}</a> : typo(s.name)}</h3>
-                  <p class="byline">{typo(s.role)}</p>
-                  {s.bio && <p class="bio">{typo(s.bio)}</p>}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )
-      }
-      {recap && <p class="event__recap"><a class="button" href={href(`/posts/${recap.id}/`)}>Read the recap</a></p>}
+    <div class:list={['ev', e.poster ? 'ev--poster' : 'ev--plain']}>
+      <div class="wrap grid">
+        <div class="ev-main">
+          <dl class="kv">
+            <div><dt>Date</dt><dd><time datetime={eventDateTimeAttr(e.start)}>{eventWeekdayDate(e.start)}</time></dd></div>
+            {time && <div><dt>Time</dt><dd>{time}</dd></div>}
+            {place && <div><dt>Place</dt><dd>{typo(place)}</dd></div>}
+            {
+              e.speakers && e.speakers.length > 0 && (
+                <div>
+                  <dt>{e.speakers.length === 1 ? 'Speaker' : 'Speakers'}</dt>
+                  {e.speakers.map((s) => (
+                    <dd>
+                      {s.link ? <a href={s.link} rel="noopener">{typo(s.name)}</a> : typo(s.name)}
+                      <span class="role">{typo(s.role)}</span>
+                      {s.bio && <span class="bio">{typo(s.bio)}</span>}
+                    </dd>
+                  ))}
+                </div>
+              )
+            }
+            {e.partners && e.partners.length > 0 && <div><dt>With</dt><dd>{typo(e.partners.join(', '))}</dd></div>}
+          </dl>
+          {hasBody && <Prose><Content /></Prose>}
+          <p class="btn-row">
+            {recap && <a class="btn" href={href(`/posts/${recap.id}/`)}>Read the recap<span class="arrow" aria-hidden="true">→</span></a>}
+            <a class="btn btn--line" href={href('/events/')}>All events</a>
+          </p>
+        </div>
+        {
+          e.poster ? (
+            <figure class="ev-poster">
+              <Image src={e.poster} alt={e.posterAlt ?? ''} widths={[400, 640, 960]} sizes="(min-width: 58rem) 36vw, 26rem" loading="eager" />
+            </figure>
+          ) : (
+            <div class="ev-date date" aria-hidden="true">
+              <span class="d">{eventDayNum(e.start)}</span>
+              <span class="m">{eventMonth(e.start)} {eventYear(e.start)}</span>
+            </div>
+          )
+        }
+      </div>
     </div>
   </article>
 </Base>
-
-<style>
-  /* Four blocks placed by grid area: phones read head, facts, poster, body; wide screens get a sticky poster column. */
-  /* The explicit minmax(0, 1fr) track lets a long word in the title break instead of widening the page. */
-  .event {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'head' 'facts' 'poster' 'body';
-    padding-bottom: var(--space-7);
-    max-width: calc(var(--list) + 2 * var(--gutter));
-  }
-  .event__head {
-    grid-area: head;
-    padding-top: var(--space-7);
-  }
-  .event__head .title-article {
-    margin-top: 0.5rem;
-  }
-  .crumbs {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0 0.5rem;
-  }
-  .facts {
-    grid-area: facts;
-    margin-top: var(--space-5);
-    align-self: start;
-  }
-  .event__poster {
-    grid-area: poster;
-    width: min(100%, 19rem);
-    margin: var(--space-6) auto 0;
-  }
-  .event__body {
-    grid-area: body;
-    margin-top: var(--space-6);
-    min-width: 0;
-  }
-  .lede {
-    max-width: var(--measure);
-  }
-  .speakers {
-    margin-top: 2.5rem;
-    border-top: 1px solid var(--rule);
-    padding-top: 1.75rem;
-    max-width: var(--measure);
-  }
-  .speakers li {
-    margin-top: var(--space-4);
-  }
-  .speakers h3 {
-    font-size: var(--text-md);
-  }
-  .speakers h3 a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-    margin-block: -0.5rem;
-  }
-  .speakers .bio {
-    margin-top: 0.4rem;
-  }
-  .event__recap {
-    margin-top: var(--space-6);
-  }
-  @media (min-width: 56rem) {
-    .event.has-poster {
-      max-width: 64rem;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
-      grid-template-areas: 'head poster' 'facts poster' 'body poster';
-      grid-template-rows: auto auto 1fr;
-      column-gap: var(--space-8);
-    }
-    .has-poster .event__poster {
-      width: 100%;
-      margin: var(--space-7) 0 0;
-      align-self: start;
-      position: sticky;
-      top: calc(var(--header-h) + 1.5rem);
-    }
-  }
-</style>

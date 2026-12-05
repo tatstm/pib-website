@@ -1,209 +1,42 @@
 ---
 import { Image } from 'astro:assets';
 import mark from '../assets/brand/pib-mark.png';
-import { href } from '../lib/site';
+import { site, href } from '../lib/site';
 
 interface Props {
   section?: string;
 }
 const { section } = Astro.props;
 const nav = [
-  { id: 'brief', label: 'Brief', path: '/brief/' },
+  { id: 'brief', label: 'Weekly Brief', path: '/brief/' },
   { id: 'events', label: 'Events', path: '/events/' },
   { id: 'posts', label: 'Posts', path: '/posts/' },
   { id: 'about', label: 'About', path: '/about/' },
-  { id: 'get-involved', label: 'Get Involved', path: '/get-involved/' },
 ];
 ---
 
 <header class="site-header">
   <div class="wrap bar">
-    <a class="brand" href={href('/')}>
-      <Image src={mark} alt="" height={36} densities={[1, 2, 3]} loading="eager" />
-      <span>Public Issues Board</span>
+    <a class="brand" href={href('/')} aria-label={`${site.name}, home`}>
+      <Image src={mark} alt="" height={38} densities={[1, 2, 3]} loading="eager" />
+      <span class="brand-name">{site.name}</span>
+      <span class="brand-sub">{site.school}</span>
     </a>
-    <nav class="desktop" aria-label="Main">
+    <nav class="nav" aria-label="Main">
       <ul>
-        {nav.map((n) => (
-          <li>
-            <a href={href(n.path)} aria-current={section === n.id ? 'page' : undefined}>{n.label}</a>
-          </li>
-        ))}
+        {nav.map((n) => <li><a href={href(n.path)} aria-current={section === n.id ? 'page' : undefined}>{n.label}</a></li>)}
       </ul>
     </nav>
-    <details class="mobile">
-      <summary>Menu</summary>
-      <nav aria-label="Main">
-        <ul>
-          {nav.map((n) => (
-            <li>
-              <a href={href(n.path)} aria-current={section === n.id ? 'page' : undefined}>{n.label}</a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    </details>
+    <a class="btn btn--sm" href={href('/get-involved/')} aria-current={section === 'get-involved' ? 'page' : undefined}>
+      <span class="long">Get involved</span><span class="short">Join</span>
+    </a>
+  </div>
+  <!-- Below 58rem the same four links sit in a second row: no menu button, nothing hidden. -->
+  <div class="nav-row">
+    <nav class="wrap nav" aria-label="Main, small screens">
+      <ul>
+        {nav.map((n) => <li><a href={href(n.path)} aria-current={section === n.id ? 'page' : undefined}>{n.label}</a></li>)}
+      </ul>
+    </nav>
   </div>
 </header>
-
-<style>
-  .site-header {
-    position: relative;
-    z-index: 20;
-    background: var(--paper);
-    border-bottom: 1px solid var(--rule);
-  }
-  .bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    min-height: var(--header-h);
-    position: relative;
-  }
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    min-height: 2.75rem;
-    text-decoration: none;
-  }
-  .brand img {
-    height: 1.75rem;
-    width: auto;
-    flex: none;
-  }
-  .brand span {
-    font-family: var(--font-sc);
-    font-size: 1.0625rem;
-    letter-spacing: 0.05em;
-    line-height: 1;
-    white-space: nowrap;
-  }
-  @media (max-width: 22.49rem) {
-    .brand {
-      gap: 0.45rem;
-    }
-    .brand img {
-      height: 1.5rem;
-    }
-    /* needed: at 320 the 17px name collides with MENU */
-    .brand span {
-      font-size: 0.875rem;
-      letter-spacing: 0.03em;
-    }
-    summary {
-      letter-spacing: 0.1em;
-      padding-inline: 0;
-    }
-  }
-  .desktop {
-    display: none;
-  }
-  .desktop ul {
-    display: flex;
-    gap: clamp(1rem, 2.4vw, 2rem);
-  }
-  .desktop a,
-  summary {
-    font-family: var(--font-sans);
-    font-size: 0.8125rem;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--graphite);
-    text-decoration: none;
-  }
-  .desktop a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-  }
-  .desktop a:hover,
-  .desktop a[aria-current='page'] {
-    color: var(--ink);
-  }
-  /* The current page is ink plus a hairline underline (the same cue as the post filter), so the
-     state does not rest on colour alone. Hover stays colour only. */
-  .desktop a[aria-current='page'] {
-    text-decoration: underline;
-    text-decoration-color: var(--ink);
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.45em;
-  }
-  summary {
-    list-style: none;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    min-height: 2.75rem;
-    padding-inline: 0.25rem;
-  }
-  summary::-webkit-details-marker {
-    display: none;
-  }
-  /* The second content line gives the sign an empty text alternative, so the control is read as
-     "Menu" and not "Menu plus"; the first line is the fallback for browsers without that syntax. */
-  summary::after {
-    content: '+';
-    content: '+' / '';
-    font-weight: 400;
-    font-size: 1rem;
-    letter-spacing: 0;
-    margin-left: 0.5rem;
-    width: 0.6em;
-    text-align: center;
-  }
-  .mobile[open] summary {
-    color: var(--ink);
-  }
-  .mobile[open] summary::after {
-    content: '\2212';
-    content: '\2212' / '';
-  }
-  .mobile nav {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 100%;
-    z-index: 5;
-    background: var(--paper);
-    border-bottom: 1px solid var(--rule);
-    padding: 0 var(--gutter) 0.5rem;
-  }
-  .mobile li {
-    border-top: 1px solid var(--rule);
-  }
-  /* Spectral 19px rows */
-  .mobile a {
-    display: flex;
-    align-items: center;
-    min-height: 3rem;
-    font-size: var(--text-md);
-    text-decoration: none;
-  }
-  .mobile a[aria-current='page'] {
-    font-style: italic;
-  }
-  @media (min-width: 52rem) {
-    .site-header {
-      position: sticky;
-      top: 0;
-      background: color-mix(in srgb, var(--paper) 94%, transparent);
-      -webkit-backdrop-filter: blur(8px);
-      backdrop-filter: blur(8px);
-    }
-    .desktop {
-      display: block;
-    }
-    .mobile {
-      display: none;
-    }
-    .brand img {
-      height: 2rem;
-    }
-    .brand span {
-      font-size: 1.125rem;
-    }
-  }
-</style>

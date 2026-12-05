@@ -1,0 +1,44 @@
+---
+import { Image } from 'astro:assets';
+import type { Post } from '../lib/content';
+import { POST_TYPE_LABEL, plural } from '../lib/content';
+import { isoDate, longDate, shortDate } from '../lib/dates';
+import { href } from '../lib/site';
+import { typo } from '../lib/typo';
+
+/** The newest post as a lead, the rest as compact rows. With one post there is only the lead. */
+interface Props {
+  posts: Post[];
+  heading?: 'h2' | 'h3';
+}
+const { posts, heading: H = 'h3' } = Astro.props;
+const [lead, ...rest] = posts;
+const l = lead.data;
+const leadSources = l.sources?.length ?? 0;
+---
+
+<article class="lead-post">
+  {l.cover && <Image class="cover" src={l.cover} alt="" width={608} densities={[1, 2]} />}
+  <p class="tag">{POST_TYPE_LABEL[l.type]}</p>
+  <H><a href={href(`/posts/${lead.id}/`)}>{typo(l.title)}</a></H>
+  <p class="sum">{typo(l.summary)}</p>
+  <p class="meta">
+    <b>{typo(l.authors.join(', '))}</b> · <time datetime={isoDate(l.date)}>{longDate(l.date)}</time>{leadSources > 0 && ` · ${plural(leadSources, 'source')}`}
+  </p>
+</article>
+{
+  rest.length > 0 && (
+    <ol class="rows">
+      {rest.map((post) => (
+        <li>
+          <article>
+            <time class="meta" datetime={isoDate(post.data.date)}>{shortDate(post.data.date)}</time>
+            <H><a href={href(`/posts/${post.id}/`)}>{typo(post.data.title)}</a></H>
+            <p class="tag kind">{POST_TYPE_LABEL[post.data.type]}</p>
+            <p class="meta by">{typo(post.data.authors.join(', '))}</p>
+          </article>
+        </li>
+      ))}
+    </ol>
+  )
+}

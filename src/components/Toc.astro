@@ -1,0 +1,15 @@
+---
+/** Anchor list for the rail of a long page. A grey box above the text on small screens. */
+interface Props {
+  title: string;
+  items: { label: string; target: string }[];
+}
+const { title, items } = Astro.props;
+---
+
+<nav class="toc" aria-label={title}>
+  <h2>{title}</h2>
+  <ol>
+    {items.map((i) => <li><a href={`#${i.target}`}>{i.label}</a></li>)}
+  </ol>
+</nav>

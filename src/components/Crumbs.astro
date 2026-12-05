@@ -1,0 +1,15 @@
+---
+import { href } from '../lib/site';
+
+interface Props {
+  /** Links after "Home". The last one may have no path (plain text). */
+  trail: { label: string; path?: string }[];
+}
+const { trail } = Astro.props;
+---
+
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href={href('/')}>Home</a>{trail.map((t) => (
+    <Fragment><span class="sep" aria-hidden="true">/</span>{t.path ? <a href={href(t.path)}>{t.label}</a> : <span>{t.label}</span>}</Fragment>
+  ))}
+</nav>

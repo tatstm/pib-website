@@ -12,7 +12,7 @@ Everything next year's board needs to keep the site running. Update this file wh
 | Domain | TODO | TODO | Renewal date: TODO |
 | CMS | https://app.pagescms.org | No separate account: editors sign in with GitHub | Access follows repo access. |
 | Google Form | TODO link | TODO: shared PIB Google account | Links live in Site settings. |
-| Instagram | TODO link | TODO | |
+| Instagram | https://www.instagram.com/miltonacadpublicissuesboard/ | TODO | |
 | Contact email | TODO | TODO | |
 
 ## Each September
@@ -42,9 +42,10 @@ Everything next year's board needs to keep the site running. Update this file wh
 
 - [ ] Choose and buy the domain.
 - [ ] Create the Google Form (first question branches to event feedback, speaker suggestion or topic suggestion) and add both links.
-- [ ] Add the Instagram link and contact email.
+- [ ] Add the contact email.
 - [ ] Set up the shared PIB GitHub and hosting accounts and list the CMS editors.
 - [ ] Adviser sign-off (see "Going live").
-- [ ] Collect board names, roles, class years and optional photos, with consent.
+- [ ] Collect board names, roles and class years, with consent.
+- [ ] Add photos from Instagram under Site settings > Photos (see EDITING.md), with consent.
 - [ ] Confirm the Straus Dessert location, the About copy and the neutrality statement.
 - [ ] Edit the midterms explainer for neutrality and sourcing before it is published.

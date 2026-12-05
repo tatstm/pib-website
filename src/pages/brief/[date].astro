@@ -2,9 +2,10 @@
 import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import BriefItem from '../../components/BriefItem.astro';
-import Sunrise from '../../components/Sunrise.astro';
-import { getBriefs } from '../../lib/content';
-import { longDate, shortDate, isoDate } from '../../lib/dates';
+import Crumbs from '../../components/Crumbs.astro';
+import Toc from '../../components/Toc.astro';
+import { getBriefs, plural } from '../../lib/content';
+import { longDate, isoDate } from '../../lib/dates';
 import { href } from '../../lib/site';
 import { typo } from '../../lib/typo';
 
@@ -18,83 +19,56 @@ export async function getStaticPaths() {
 const { brief, newer, older } = Astro.props;
 const b = brief.data;
 const title = `Weekly Brief: ${longDate(b.date)}`;
+const sourceCount = b.items.reduce((n, i) => n + i.sources.length, 0);
+const categories = [...new Set(b.items.map((i) => i.category).filter(Boolean))];
+// The rail lists each item by its category, or by its headline when it has none.
+const toc = b.items.map((item, i) => ({ label: item.category ?? typo(item.headline), target: `item-${i + 1}` }));
 ---
 
 <Base title={title} description={typo(b.items.map((i) => i.headline).join(' · ').slice(0, 200))} section="brief" ogType="article">
-  <article class="wrap wrap--list">
-    <header class="page-head">
-      <a class="label" href={href('/brief/')}>Weekly Brief</a>
-      <h1 class="title-page">Week of <time class="nowrap" datetime={isoDate(b.date)}>{longDate(b.date)}</time></h1>
+  <article>
+    <div class="wrap art-crumbs"><Crumbs trail={[{ label: 'Weekly Brief', path: '/brief/' }]} /></div>
+    <header class="wrap grid art-head art-head--page">
+      <div class="tags">{!newer ? <p class="tag tag--live">Latest brief</p> : <p class="tag">Weekly Brief</p>}</div>
+      <h1>Week of <time class="nowrap" datetime={isoDate(b.date)}>{longDate(b.date)}</time></h1>
     </header>
-    <ol class="toc">
-      {b.items.map((item, i) => <li><BriefItem item={item} number={i + 1} heading="h2" /></li>)}
-    </ol>
-    {
-      b.meme && (
-        <figure class="meme">
-          <figcaption class="label">Meme of the week</figcaption>
-          <Image class="sheet" src={b.meme.image} alt={b.meme.alt} width={480} densities={[1, 2]} />
-          {b.meme.credit && <p class="meta">Credit: {typo(b.meme.credit)}</p>}
-        </figure>
-      )
-    }
-    <Sunrise mark />
-    {!newer && !older && <p class="more"><a class="text-link" href={href('/brief/')}>All briefs</a></p>}
-    {
-      (newer || older) && (
-        <nav class="pager" aria-label="Other briefs">
-          {older ? <a href={href(`/brief/${older.id}/`)}><span class="label">Previous</span><span>{shortDate(older.data.date)}</span></a> : <span />}
-          {newer && <a class="next" href={href(`/brief/${newer.id}/`)}><span class="label">Next</span><span>{shortDate(newer.data.date)}</span></a>}
-        </nav>
-      )
-    }
+    <div class="facts">
+      <dl class="wrap">
+        <div><dt>Items</dt><dd>{b.items.length}</dd></div>
+        <div><dt>Sources</dt><dd>{plural(sourceCount, 'link')}</dd></div>
+        {categories.length > 0 && <div><dt>Covers</dt><dd>{categories.join(', ')}</dd></div>}
+      </dl>
+    </div>
+    <div class="wrap grid art-body">
+      <div class="art-rail">
+        <Toc title="In this brief" items={toc} />
+      </div>
+      <div class="art-main">
+        <ol class="items">
+          {b.items.map((item, i) => <li><BriefItem item={item} number={i + 1} /></li>)}
+        </ol>
+        {
+          b.meme && (
+            <figure class="meme">
+              <figcaption>Meme of the week</figcaption>
+              <Image src={b.meme.image} alt={b.meme.alt} width={480} densities={[1, 2]} />
+              {b.meme.credit && <p class="meta">Credit: {typo(b.meme.credit)}</p>}
+            </figure>
+          )
+        }
+      </div>
+    </div>
   </article>
+  <div class="pager-sec">
+    <nav class="wrap pager" aria-label="Other briefs">
+      {older && <a href={href(`/brief/${older.id}/`)}><span class="meta">Previous week</span><b>Week of {longDate(older.data.date)}</b></a>}
+      {
+        newer ? (
+          <a class="end" href={href(`/brief/${newer.id}/`)}><span class="meta">Next week</span><b>Week of {longDate(newer.data.date)}</b></a>
+        ) : (
+          <a class="end" href={href('/brief/')}><span class="meta">Back to</span><b>All briefs <span class="arrow" aria-hidden="true">→</span></b></a>
+        )
+      }
+    </nav>
+  </div>
 </Base>
-
-<style>
-  /* The date is kept on one line, so on the narrowest phones the title steps down to let the
-     longest one ("September 30, 2026") fit the column. */
-  .page-head .title-page {
-    font-size: min(var(--text-2xl), 8.4vw);
-  }
-  .meme {
-    max-width: 30rem;
-    margin: var(--space-7) auto 0;
-    text-align: center;
-  }
-  .meme img {
-    margin-top: var(--space-3);
-    width: 100%;
-  }
-  .meme .meta {
-    margin-top: var(--space-3);
-  }
-  .pager {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--space-5);
-    margin-top: var(--space-7);
-    padding-top: var(--space-4);
-    border-top: 1px solid var(--rule);
-  }
-  .pager a {
-    display: grid;
-    align-content: center;
-    min-height: 2.75rem;
-    text-decoration: none;
-    white-space: nowrap;
-  }
-  .pager a span:last-child {
-    text-decoration: underline;
-    text-decoration-color: var(--rule-strong);
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.22em;
-  }
-  .pager a:hover span:last-child {
-    text-decoration-color: var(--ink);
-  }
-  .pager .next {
-    text-align: right;
-    margin-left: auto;
-  }
-</style>

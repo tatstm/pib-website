@@ -1,51 +1,53 @@
 ---
 import Base from '../layouts/Base.astro';
-import SectionTitle from '../components/SectionTitle.astro';
+import Section from '../components/Section.astro';
 import FormEmbed from '../components/FormEmbed.astro';
-import { site } from '../lib/site';
+import { site, href } from '../lib/site';
+
+const hasForm = !!(site.formUrl || site.formEmbedUrl);
+const handle = site.instagramUrl && new URL(site.instagramUrl).pathname.replace(/\//g, '');
 ---
 
 <Base title="Get Involved" description="Give event feedback, suggest a speaker or topic, and find out how to join the Public Issues Board." section="get-involved">
-  <div class="wrap wrap--reading">
-    <div class="page-head">
-      <SectionTitle title="Get Involved" level="h1" />
-      <p class="lede">Tell us what you thought of an event, or suggest a speaker or a topic you want Milton to talk about.</p>
-    </div>
+  <div class="wrap grid page-head">
+    <h1>Get involved</h1>
+    <p class="lede">Come to an event, talk to a board member, or follow along. Every PIB event is a way in.</p>
   </div>
 
-  <section class="section section--flush">
-    <div class="wrap wrap--reading block">
-      <SectionTitle title="Feedback and Suggestions" />
-      <FormEmbed embedUrl={site.formEmbedUrl} formUrl={site.formUrl} title="PIB feedback and suggestions form" />
-    </div>
-  </section>
+  <Section title="Join PIB" id="join" short>
+    <p class="says">Come to a Straus Dessert or stop by a table in the Stu and talk to a board member.</p>
+    <p class="says-more">
+      Applications for the board open each spring{site.email && <>; questions can go to <a href={`mailto:${site.email}`}>{site.email}</a></>}.
+    </p>
+    <p class="btn-row"><a class="btn" href={href('/events/')}>See events<span class="arrow" aria-hidden="true">→</span></a></p>
+  </Section>
+
+  <Section title="Feedback and suggestions" id="feedback" short={!site.formEmbedUrl}>
+    <Fragment slot="fact">{hasForm ? 'One short form' : 'Form coming soon'}</Fragment>
+    <p class="says">Tell us what you thought of an event, or suggest a speaker or a topic you want Milton to talk about.</p>
+    {
+      hasForm ? (
+        <FormEmbed embedUrl={site.formEmbedUrl} formUrl={site.formUrl} title="PIB feedback and suggestions form" />
+      ) : (
+        <Fragment>
+          <p class="says-more">
+            A form for this is being set up. For now, {site.instagramUrl ? 'message PIB on Instagram or tell a board member at an event.' : 'tell a board member at an event.'}
+          </p>
+          {site.instagramUrl && <p class="btn-row"><a class="btn btn--line" href={site.instagramUrl} rel="noopener">Message PIB on Instagram<span class="arrow" aria-hidden="true">→</span></a></p>}
+        </Fragment>
+      )
+    }
+  </Section>
 
   {
-    site.instagramUrl && (
-      <section class="section">
-        <div class="wrap wrap--reading block">
-          <SectionTitle title="Follow Along" />
-          <p class="lede">Event posters and each week’s brief go up on <a href={site.instagramUrl} rel="noopener">PIB’s Instagram</a>.</p>
-        </div>
-      </section>
+    (site.instagramUrl || site.email) && (
+      <Section title="Follow along" id="follow" short>
+        <p class="says">Event posters and each week’s brief go up on PIB’s Instagram.</p>
+        <dl class="kv">
+          {site.instagramUrl && <div><dt>Instagram</dt><dd><a href={site.instagramUrl} rel="noopener">@{handle}</a></dd></div>}
+          {site.email && <div><dt>Email</dt><dd><a href={`mailto:${site.email}`}>{site.email}</a></dd></div>}
+        </dl>
+      </Section>
     )
   }
-
-  <section class="section" id="join">
-    <div class="wrap wrap--reading block">
-      <SectionTitle title="Join PIB" />
-      <p class="lede">
-        Come to a Straus Dessert or stop by a table in the Stu and talk to a board member. Applications for the board open each spring{site.email && <>; questions can go to <a href={`mailto:${site.email}`}>{site.email}</a></>}.
-      </p>
-    </div>
-  </section>
 </Base>
-
-<style>
-  .block {
-    text-align: center;
-  }
-  .block :global(.section-title) {
-    margin-bottom: var(--space-5);
-  }
-</style>

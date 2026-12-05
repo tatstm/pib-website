@@ -1,9 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
-import SectionTitle from '../../components/SectionTitle.astro';
-import EmptyState from '../../components/EmptyState.astro';
-import { getBriefs } from '../../lib/content';
-import { longDate, isoDate, monthShort, dayNum, isThisYear } from '../../lib/dates';
+import Section from '../../components/Section.astro';
+import { getBriefs, plural } from '../../lib/content';
+import { longDate, shortDate, isoDate } from '../../lib/dates';
 import { href } from '../../lib/site';
 import { typo } from '../../lib/typo';
 
@@ -11,45 +10,34 @@ const briefs = await getBriefs();
 ---
 
 <Base title="Weekly Brief" description="A short, sourced summary of the week's news from Milton's Public Issues Board." section="brief">
-  <div class="wrap">
-    <div class="page-head">
-      <SectionTitle title="Weekly Brief" level="h1" />
-      <p class="lede">A short summary of the week’s news. Every item links its sources.</p>
-    </div>
-    {
-      briefs.length === 0 ? (
-        <EmptyState>The first brief is on its way. Check back soon.</EmptyState>
-      ) : (
-        <ol class="toc">
-          {briefs.map((b) => (
+  <div class="wrap grid page-head">
+    <h1>Weekly Brief</h1>
+    <p class="lede">A short summary of the week’s news. Every item links its sources.</p>
+  </div>
+
+  {
+    briefs.length === 0 ? (
+      <Section title="Archive" short>
+        <p class="empty">The first brief is on its way. Each week’s brief will be listed here, newest first.</p>
+        <a class="link" href={href('/events/')}><span class="t">See events</span><span class="arrow" aria-hidden="true">→</span></a>
+      </Section>
+    ) : (
+      <Section title="Archive" linkLabel="Brief RSS" linkHref={href('/brief/rss.xml')} short={briefs.length < 4}>
+        <Fragment slot="fact">{plural(briefs.length, 'brief')}, newest first</Fragment>
+        <ol class="archive">
+          {briefs.map((b, i) => (
             <li>
-              <article class="row row--aside">
-                <time class="row__date" datetime={isoDate(b.data.date)}>
-                  <span class="label">{monthShort(b.data.date)}</span>
-                  <span class="row__day">{dayNum(b.data.date)}</span>
-                  {!isThisYear(b.data.date.getUTCFullYear()) && <span class="label">{b.data.date.getUTCFullYear()}</span>}
-                </time>
-                <div class="row__body">
-                  <h2 class="row__title"><a href={href(`/brief/${b.id}/`)}>Week of <span class="nowrap">{longDate(b.data.date)}</span></a></h2>
-                  <p class="row__sum">{typo(b.data.items.map((i) => i.headline).join(' · '))}</p>
-                </div>
-                <p class="row__aside meta">{b.data.items.length} items</p>
+              <article>
+                <time class="meta" datetime={isoDate(b.data.date)}>{shortDate(b.data.date)}</time>
+                <h3><a href={href(`/brief/${b.id}/`)}>Week of <span class="nowrap">{longDate(b.data.date)}</span></a></h3>
+                {i === 0 && <p class="tag tag--live">Latest brief</p>}
+                <p class="heads">{typo(b.data.items.map((it) => it.headline).join(' · '))}</p>
+                <p class="meta count">{plural(b.data.items.length, 'item')}</p>
               </article>
             </li>
           ))}
         </ol>
-      )
-    }
-  </div>
-</Base>
-
-<style>
-  /* Keep each week to a glance: the headline run is cut at three lines. */
-  .row__sum {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
-    overflow: hidden;
+      </Section>
+    )
   }
-</style>
+</Base>

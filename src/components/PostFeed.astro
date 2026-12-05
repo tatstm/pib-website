@@ -1,9 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
-import SectionTitle from './SectionTitle.astro';
-import PostCard from './PostCard.astro';
-import EmptyState from './EmptyState.astro';
-import { getPosts, POST_TYPE_PLURAL } from '../lib/content';
+import Section from './Section.astro';
+import Crumbs from './Crumbs.astro';
+import PostList from './PostList.astro';
+import { getPosts, POST_TYPE_PLURAL, plural } from '../lib/content';
 import { href } from '../lib/site';
 
 interface Props {
@@ -22,72 +22,44 @@ const filters = [
 ];
 const showFilters = filters.length > 2 || !!type;
 const title = type ? POST_TYPE_PLURAL[type] : 'Posts';
+const LEDES = {
+  explainer: 'Background on an issue in the news, with every source listed.',
+  recap: 'What was said at each Straus Dessert, written up by a board member.',
+  interview: 'Conversations with speakers, teachers and students.',
+  announcement: 'News from the board.',
+} as const;
+const lede = type ? LEDES[type] : 'Explainers, Straus Dessert recaps, interviews and announcements written by board members.';
 ---
 
-<Base title={title} description="Explainers, Straus Dessert recaps, interviews and announcements from the Public Issues Board." section="posts">
-  <div class="wrap">
-    <div class="page-head">
-      <SectionTitle title={title} level="h1" />
-      {
-        showFilters && (
-          <nav aria-label="Filter posts by type">
-            <ul class="filters label">
-              {filters.map((f) => <li><a href={href(f.path)} aria-current={f.current ? 'page' : undefined}>{f.label}</a></li>)}
-            </ul>
-          </nav>
-        )
-      }
-    </div>
+<Base title={title} description={type ? `${lede} From the Public Issues Board.` : 'Explainers, Straus Dessert recaps, interviews and announcements from the Public Issues Board.'} section="posts">
+  <div class="wrap grid page-head">
+    {type && <Crumbs trail={[{ label: 'Posts', path: '/posts/' }, { label: title }]} />}
+    <h1>{title}</h1>
+    <p class="lede">{lede}</p>
     {
-      posts.length > 0 ? (
-        <ol class="toc">{posts.map((post) => <li><PostCard post={post} heading="h2" summary /></li>)}</ol>
-      ) : (
-        <EmptyState>{type ? `No ${POST_TYPE_PLURAL[type].toLowerCase().replace("straus", "Straus")} yet.` : 'No posts yet. Check back soon.'}</EmptyState>
+      showFilters && (
+        <nav aria-label="Filter posts by type">
+          <ul class="filters">
+            {filters.map((f) => <li><a href={href(f.path)} aria-current={f.current ? 'page' : undefined}>{f.label}</a></li>)}
+          </ul>
+        </nav>
       )
     }
   </div>
-</Base>
 
-<style>
-  .filters {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    margin-top: var(--space-4);
+  {
+    posts.length > 0 ? (
+      <Section title="Latest" linkLabel="Posts RSS" linkHref={href('/posts/rss.xml')}>
+        <Fragment slot="fact">{plural(posts.length, 'post')}, newest first</Fragment>
+        <PostList posts={posts} />
+      </Section>
+    ) : (
+      <Section title="Latest" short>
+        <p class="empty">
+          No posts yet. Explainers, recaps and interviews will appear here.
+        </p>
+        <a class="link" href={href('/events/')}><span class="t">See events</span><span class="arrow" aria-hidden="true">→</span></a>
+      </Section>
+    )
   }
-  .filters li {
-    display: flex;
-    align-items: center;
-  }
-  .filters a {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 2.75rem;
-    min-width: 2.75rem;
-    padding-inline: 0.7rem;
-    text-decoration: none;
-  }
-  /* The dots only appear once all five fit on one line; on a wrapped row a dot would dangle at the line end. */
-  @media (min-width: 40rem) {
-    .filters li:not(:last-child)::after {
-      content: '\00B7';
-      color: var(--rule-strong);
-      padding-inline: 0.15rem;
-    }
-    .filters a {
-      padding-inline: 0.5rem;
-    }
-  }
-  .filters a:hover {
-    color: var(--ink);
-  }
-  /* ink plus an underline, so the state is not colour-only */
-  .filters a[aria-current='page'] {
-    color: var(--ink);
-    text-decoration: underline;
-    text-decoration-color: var(--ink);
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.45em;
-  }
-</style>
+</Base>

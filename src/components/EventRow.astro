@@ -1,0 +1,52 @@
+---
+import { Image } from 'astro:assets';
+import type { Event } from '../lib/content';
+import { SERIES_LABEL, eventShortTitle, eventPlace } from '../lib/content';
+import { eventDayNum, eventMonth, eventYear, eventTime, eventDateTimeAttr } from '../lib/dates';
+import { href } from '../lib/site';
+import { typo, keepRanges } from '../lib/typo';
+
+/** One event as a poster row. Without a poster the first column holds the date numeral instead. */
+interface Props {
+  event: Event;
+  heading?: 'h2' | 'h3' | 'h4';
+  /** true for upcoming events: the orange "Coming up" tag */
+  live?: boolean;
+}
+const { event, heading: H = 'h3', live = false } = Astro.props;
+const e = event.data;
+const rawTime = eventTime(e);
+const url = href(`/events/${event.id}/`);
+const title = typo(eventShortTitle(e));
+// Facts that are not known are left out, never shown as blanks.
+const facts = [
+  { k: 'Date', v: `${eventMonth(e.start)} ${eventDayNum(e.start)}, ${eventYear(e.start)}`, datetime: eventDateTimeAttr(e.start) },
+  { k: 'Time', v: rawTime && keepRanges(rawTime) },
+  { k: e.speakers && e.speakers.length > 1 ? 'Speakers' : 'Speaker', v: e.speakers?.map((s) => s.name).join(', ') },
+  { k: 'Place', v: typo(eventPlace(e.location, live)) },
+  { k: 'With', v: e.partners?.join(', ') },
+].filter((f) => f.v);
+---
+
+<article class="event">
+  {
+    e.poster ? (
+      <a class="poster" href={url} tabindex="-1" aria-hidden="true">
+        <Image src={e.poster} alt="" width={288} densities={[1, 2]} />
+      </a>
+    ) : (
+      <div class="date" aria-hidden="true">
+        <span class="d">{eventDayNum(e.start)}</span>
+        <span class="m">{eventMonth(e.start)} {eventYear(e.start)}</span>
+      </div>
+    )
+  }
+  <div class="body">
+    {live ? <p class="tag tag--live">Coming up · {SERIES_LABEL[e.series]}</p> : <p class="tag">{SERIES_LABEL[e.series]}</p>}
+    <H class="title"><a href={url}>{title}</a></H>
+    <p class="sum">{typo(e.summary)}</p>
+    <dl>
+      {facts.map((f) => <Fragment><dt>{f.k}</dt><dd>{f.datetime ? <time datetime={f.datetime}>{f.v}</time> : typo(f.v)}</dd></Fragment>)}
+    </dl>
+  </div>
+</article>

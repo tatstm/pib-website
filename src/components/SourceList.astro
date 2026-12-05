@@ -1,86 +1,29 @@
 ---
 import { typo } from '../lib/typo';
 
+/** The numbered source list at the end of a post. */
 interface Props {
   sources: { label: string; url: string }[];
-  /** inline: a compact run under a brief item. block: a numbered list at the end of a post. */
-  variant?: 'inline' | 'block';
-  /** id for the block, so a page can link to its sources */
   id?: string;
 }
-const { sources, variant = 'inline', id } = Astro.props;
+const { sources, id = 'sources' } = Astro.props;
+const host = (url: string) => new URL(url).hostname.replace(/^www\./, '');
 ---
 
 {
   sources.length > 0 && (
-    <div class:list={['sources', variant]} id={id}>
-      <span class="label">{sources.length === 1 ? 'Source' : 'Sources'}</span>
+    <section class="sources" id={id} aria-labelledby={`${id}-h`}>
+      <h2 id={`${id}-h`}>Sources</h2>
       <ol>
         {sources.map((s) => (
           <li>
-            <a href={s.url} rel="noopener">{typo(s.label)}</a>
+            <span>
+              <a href={s.url} rel="noopener">{typo(s.label)}</a>
+              <span class="host">{host(s.url)}</span>
+            </span>
           </li>
         ))}
       </ol>
-    </div>
+    </section>
   )
 }
-
-<style>
-  .inline {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 0.9rem;
-    align-items: baseline;
-    margin-top: 0.5rem;
-  }
-  .inline ol {
-    display: contents;
-    counter-reset: src;
-  }
-  .inline li {
-    counter-increment: src;
-    font-family: var(--font-sans);
-    font-size: var(--text-sm);
-    color: var(--graphite);
-    font-variant-numeric: lining-nums;
-  }
-  .inline li::before {
-    content: counter(src) '\2002';
-  }
-  .inline a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-    color: var(--ink);
-  }
-  .block {
-    border-top: 1px solid var(--rule);
-    margin-top: var(--space-7);
-    padding-top: var(--space-5);
-  }
-  /* The block is reference matter, so it is set in the quiet sans voice and the links are only
-     underlined on hover or focus (every line in the list is a link). */
-  .block ol {
-    list-style: decimal;
-    padding-left: 2em;
-    margin-top: var(--space-2);
-    font-family: var(--font-sans);
-    font-size: var(--text-sm);
-    line-height: 1.45;
-    font-variant-numeric: lining-nums tabular-nums;
-  }
-  .block li::marker {
-    color: var(--graphite);
-  }
-  /* Each source is a full-width 44px tap target: one 20px line plus the padding. */
-  .block a {
-    display: block;
-    padding-block: 0.75rem;
-    text-decoration-color: var(--rule);
-  }
-  .block a:hover,
-  .block a:focus-visible {
-    text-decoration-color: var(--ink);
-  }
-</style>

@@ -1,9 +1,12 @@
 ---
 import PostFeed from '../../../components/PostFeed.astro';
 import { POST_TYPES } from '../../../content.config';
+import { getPosts } from '../../../lib/content';
 
-export function getStaticPaths() {
-  return POST_TYPES.map((type) => ({ params: { type } }));
+// A type page exists only while that type has a visible post, so no empty page is built or listed in the sitemap.
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return POST_TYPES.filter((type) => posts.some((p) => p.data.type === type)).map((type) => ({ params: { type } }));
 }
 const { type } = Astro.params;
 ---

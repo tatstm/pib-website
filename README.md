@@ -27,16 +27,16 @@ npm run check    # type check
 | `src/data/site.yaml` | Site settings (email, Instagram, form links) |
 | `src/content.config.ts` | The rules every entry must pass (Zod schemas) |
 | `src/styles/tokens.css` | Colours, fonts, type scale, spacing |
-| `src/styles/fonts.css` | The four `@font-face` rules, pointing at the Fontsource woff2 files |
-| `src/styles/global.css` | The shared primitives: labels, titles, buttons, hairline rows (`.toc` / `.row`), `.sheet`, `.facts`, `.dots` |
+| `src/styles/fonts.css` | The two `@font-face` rules (Schibsted Grotesk, upright and italic), pointing at the Fontsource woff2 files |
+| `src/styles/global.css` | Everything else: the 12-column grid, the section rail (`.sec`), buttons, tags, rows, the article and prose styles |
 | `src/lib/typo.ts` | `typo()` turns straight quotes into curly ones where titles, summaries and source labels are printed. Content files are never changed |
-| `src/components/`, `src/pages/` | The 15 components and the pages built from them |
+| `src/components/`, `src/pages/` | The components and the pages built from them |
 | `.pages.yml` | CMS forms |
 | `.github/workflows/deploy.yml` | Build on push, plus a daily rebuild at 05:00 ET |
 
 **Design in one paragraph**
 
-Warm paper, ink text and hairline rules. Two self-hosted font families from Fontsource (Spectral for text, Spectral SC for titles) plus the system sans for small uppercase labels. Every list is the same hairline row, the only shadow is on real images (`.sheet`), and nothing is boxed except the neutrality statement on About (and only from tablet width up). The one decoration is `Sunrise.astro`: a line drawing of the logo's sun rising on the home page's masthead rule, with a small grey end mark closing each brief and post. Orange is never used for text; the only text accent is the ember "live" label on the current brief and on upcoming events (the rule is written in `Tag.astro`).
+"Signal Grid": a white page, ink text, square corners and one self-hosted typeface (Schibsted Grotesk, from Fontsource); hierarchy comes from size and weight only. Structure is drawn with rules: a 1px ink rule opens each section and light hairlines separate rows. Every section is a label rail (heading, one fact, the "all" link; sticky on desktop) beside a field, built by `Section.astro`. Orange is a signal, never text: the one primary button per page, the join band, and the small square that marks what is live or coming up (`.tag--live`). The only grey surface is the next-event block and the mobile contents box. Photos are optional and listed in `src/data/site.yaml` (see docs/EDITING.md).
 
 **How it stays correct on its own**
 

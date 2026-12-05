@@ -31,7 +31,7 @@ const og = new URL(href('/og.png'), Astro.site);
     <link rel="icon" type="image/png" sizes="32x32" href={href('/favicon-32.png')} />
     <link rel="apple-touch-icon" href={href('/apple-touch-icon.png')} />
     <link rel="manifest" href={href('/site.webmanifest')} />
-    <meta name="theme-color" content="#faf8f3" />
+    <meta name="theme-color" content="#ffffff" />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={typo(title) ?? site.name} />
     <meta property="og:description" content={description} />
@@ -46,8 +46,14 @@ const og = new URL(href('/og.png'), Astro.site);
     <link rel="sitemap" href={href('/sitemap-index.xml')} />
   </head>
   <body>
-    <a class="skip-link" href="#main">Skip to content</a>
-    {isPreviewBuild && <aside class="preview-note" aria-label="Preview notice">Preview build. Entries marked [SAMPLE] are placeholders and never appear on the real site.</aside>}
+    <a class="skip" href="#main">Skip to content</a>
+    {
+      isPreviewBuild && (
+        <aside class="preview-note" aria-label="Preview notice">
+          <p class="wrap"><b>Preview build.</b> Entries marked [SAMPLE] are placeholders and never appear on the real site.</p>
+        </aside>
+      )
+    }
     <SiteHeader section={section} />
     <main id="main">
       <slot />
@@ -55,16 +61,3 @@ const og = new URL(href('/og.png'), Astro.site);
     <SiteFooter />
   </body>
 </html>
-
-<style>
-  .preview-note {
-    font-family: var(--font-sans);
-    font-size: var(--text-xs);
-    letter-spacing: 0.04em;
-    line-height: 1.5;
-    color: var(--graphite);
-    text-align: center;
-    padding: 0.4rem var(--gutter);
-    border-bottom: 1px dashed var(--rule-strong); /* the only dashed line on the site: "not final" */
-  }
-</style>

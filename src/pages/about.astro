@@ -1,11 +1,13 @@
 ---
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import SectionTitle from '../components/SectionTitle.astro';
-import BoardCard from '../components/BoardCard.astro';
-import logo from '../assets/brand/pib-logo.png';
-import { getBoard } from '../lib/content';
-import { site } from '../lib/site';
+import Section from '../components/Section.astro';
+import Pillars from '../components/Pillars.astro';
+import JoinBand from '../components/JoinBand.astro';
+import { getBoard, plural } from '../lib/content';
+import { site, href } from '../lib/site';
+import { photos } from '../lib/photos';
+import { typo } from '../lib/typo';
 
 // One list: students in their set order, then the faculty adviser, whose role label says who they are.
 const all = await getBoard();
@@ -14,103 +16,68 @@ const board = [...all.filter((m) => !isAdviser(m)), ...all.filter(isAdviser)];
 ---
 
 <Base title="About" description="What the Public Issues Board does, and its neutrality and sourcing standard." section="about">
-  <div class="wrap">
-    <div class="page-head">
-      <Image class="logo" src={logo} alt="Public Issues Board" width={176} densities={[1, 2]} loading="eager" />
-      <SectionTitle title="About PIB" level="h1" />
-      <p class="lede">
-        The Public Issues Board brings current affairs to Milton. We host Straus Dessert conversations with outside speakers, run discussions and tables in the Stu, and publish a short Weekly Brief on the news.
-      </p>
-    </div>
+  <div class="wrap grid page-head">
+    <h1>About PIB</h1>
+    <p class="lede">
+      The Public Issues Board brings current affairs to Milton. We host Straus Dessert conversations with outside speakers, run discussions and tables in the Stu, and publish a short Weekly Brief on the news.
+    </p>
   </div>
 
-  <section class="section section--rule">
-    <div class="wrap">
-      <div class="callout">
-        <h2 class="label">Neutrality and sourcing</h2>
-        <p>
-          The Public Issues Board is nonpartisan. Our Weekly Brief summarises the news from credible sources, links every source, and keeps facts separate from opinion. A second board member reads each brief before it goes up. Posts by individual members reflect their own views, not PIB’s.
-        </p>
-      </div>
-    </div>
-  </section>
+  <Section title="What we do" linkLabel="See events" linkHref={href('/events/')} short>
+    <Fragment slot="fact">A student-run board at {site.school}</Fragment>
+    <Pillars />
+  </Section>
+
+  <Section title="Neutrality and sourcing" short>
+    <Fragment slot="fact">The standard every brief is held to</Fragment>
+    <p class="statement">The Public Issues Board is nonpartisan.</p>
+    <p class="statement-more">
+      Our Weekly Brief summarises the news from credible sources, links every source, and keeps facts separate from opinion. A second board member reads each brief before it goes up. Posts by individual members reflect their own views, not PIB’s.
+    </p>
+  </Section>
+
+  {
+    photos.length > 0 && (
+      <Section title="On campus">
+        <Fragment slot="fact">{plural(photos.length, 'photo')}</Fragment>
+        <ul class="photos">
+          {photos.map((p) => (
+            <li>
+              <figure>
+                <Image src={p.src} alt={p.alt} widths={[320, 480, 720]} sizes="(min-width: 58rem) 22vw, (min-width: 48rem) 30vw, 46vw" />
+                {p.caption && <figcaption>{typo(p.caption)}</figcaption>}
+              </figure>
+            </li>
+          ))}
+        </ul>
+      </Section>
+    )
+  }
 
   {
     board.length > 0 && (
-      <section class="section">
-        <div class="wrap">
-          <SectionTitle title="The Board" />
-          <ul class="board">{board.map((member) => <li><BoardCard member={member} /></li>)}</ul>
-        </div>
-      </section>
+      <Section title="The board">
+        <Fragment slot="fact">{plural(board.length, 'member')}</Fragment>
+        <ul class="names">
+          {board.map((m) => (
+            <li>
+              <span class="name">{typo(m.data.name)}</span>
+              <span class="meta">{m.data.role}{m.data.classYear && ` · Class of ${m.data.classYear}`}</span>
+              {m.data.focus && <span class="focus">{typo(m.data.focus)}</span>}
+            </li>
+          ))}
+        </ul>
+      </Section>
     )
   }
 
   {
     site.email && (
-      <section class="section contact">
-        <div class="wrap">
-          <h2 class="label">Write to us</h2>
-          <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
-        </div>
-      </section>
+      <Section title="Write to us" short>
+        <p class="says"><a href={`mailto:${site.email}`}>{site.email}</a></p>
+      </Section>
     )
   }
-</Base>
 
-<style>
-  .logo {
-    width: 11rem;
-    height: auto;
-    margin: 0 auto var(--space-5);
-  }
-  .callout {
-    border: 1px solid var(--rule);
-    background: var(--paper-raised);
-    padding: var(--space-5);
-    max-width: var(--list);
-    margin-inline: auto;
-  }
-  .callout p {
-    font-size: var(--text-md);
-    line-height: 1.65;
-    margin-top: var(--space-2);
-  }
-  /* On phones the box would squeeze the text to four words a line. The section's own hairlines
-     already frame the statement, so it sits directly on the paper. */
-  @media (max-width: 39.99rem) {
-    .callout {
-      border: 0;
-      background: none;
-      padding: 0;
-    }
-  }
-  /* Every cell carries a hairline above and below, and cells overlap by that one pixel, so the
-     lines of neighbouring rows coincide and the last row is always closed, whatever the count. */
-  .board {
-    max-width: var(--list);
-    margin-inline: auto;
-    padding: 1px 0 0;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    column-gap: var(--space-7);
-  }
-  .board li {
-    border-block: 1px solid var(--rule);
-    margin-top: -1px;
-  }
-  @media (min-width: 52rem) {
-    .board {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  .contact {
-    text-align: center;
-  }
-  .contact a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-    font-size: var(--text-md);
-  }
-</style>
+  <JoinBand />
+</Base>

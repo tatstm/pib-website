@@ -1,0 +1,32 @@
+---
+import type { Event } from '../lib/content';
+import { SERIES_LABEL } from '../lib/content';
+import { eventDayNum, eventMonth, eventYear, eventTime, eventDateTimeAttr, eventWeekdayDate } from '../lib/dates';
+import { href } from '../lib/site';
+import { typo, keepRanges } from '../lib/typo';
+
+/** The next-event block: the grey surface with the orange edge. Upcoming events only. */
+interface Props {
+  event: Event;
+  heading?: 'h2' | 'h3';
+}
+const { event, heading: H = 'h3' } = Astro.props;
+const e = event.data;
+const rawTime = eventTime(e);
+const weekday = eventWeekdayDate(e.start).split(',')[0];
+const meta = [[weekday, rawTime && keepRanges(rawTime)].filter(Boolean).join(', '), typo(e.location)].filter(Boolean).join(' · ');
+const url = href(`/events/${event.id}/`);
+---
+
+<article class="next">
+  <time class="date" datetime={eventDateTimeAttr(e.start)}>
+    <span class="d">{eventDayNum(e.start)}</span>
+    <span class="m">{eventMonth(e.start)} {eventYear(e.start)}</span>
+  </time>
+  <div>
+    <p class="tag tag--live">Coming up · {SERIES_LABEL[e.series]}</p>
+    <H>{typo(e.title)}</H>
+    <p class="meta">{meta}</p>
+  </div>
+  <a class="btn btn--line btn--sm go" href={url}>Details<span class="vh">: {typo(e.title)}</span><span class="arrow" aria-hidden="true">→</span></a>
+</article>

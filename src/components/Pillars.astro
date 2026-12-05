@@ -1,0 +1,20 @@
+---
+// The three things PIB does. Used on the home page and on About.
+const pillars = [
+  { title: 'Straus Dessert', text: 'Conversations with outside speakers.' },
+  { title: 'Campus discussions', text: 'Tables in the Stu, lunch discussions and debates.' },
+  { title: 'Weekly Brief', text: 'A short summary of the week’s news. Every item links its sources.' },
+];
+---
+
+<ol class="pillars">
+  {
+    pillars.map((p, i) => (
+      <li>
+        <span class="n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+        <h3>{p.title}</h3>
+        <p>{p.text}</p>
+      </li>
+    ))
+  }
+</ol>

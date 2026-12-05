@@ -160,7 +160,7 @@ content:
         options: { values: [Co-Head, Board Member, Faculty Adviser] }
       - { name: classYear, label: Class year, type: number, description: Leave empty for the adviser. }
       - { name: focus, label: Focus (one line), type: string, description: 80 characters at most. }
-      - { name: photo, label: Photo (optional), type: image, description: Only with the person's consent. Initials are shown without one. }
+      - { name: photo, label: Photo (optional), type: image, description: Only with the person's consent. Not shown on the site at the moment. }
       - { name: photoAlt, label: Photo alt text, type: string, description: Required with a photo. }
       - { name: order, label: Order, type: number, required: true, description: Lower numbers come first. }
       - { name: active, label: On the board now, type: boolean, default: true, description: Switch off for leavers instead of deleting them. }
@@ -180,3 +180,12 @@ content:
       - { name: formUrl, label: Google Form link (share link), type: string }
       - { name: formEmbedUrl, label: Google Form embed link, type: string, description: 'The src="..." address from Send → Embed.' }
       - { name: footerLine, label: Footer line, type: string, required: true }
+      - name: photos
+        label: Photos (optional)
+        type: object
+        list: true
+        description: The first photo appears on the home page and all of them on the About page. Leave empty for no photos.
+        fields:
+          - { name: image, label: Image, type: image, required: true }
+          - { name: alt, label: Alt text, type: string, required: true, description: Describe the photo for someone who cannot see it. }
+          - { name: caption, label: Caption (optional), type: string }

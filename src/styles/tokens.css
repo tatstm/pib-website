@@ -1,56 +1,43 @@
-/* Design tokens. Change colours, type and spacing here and nowhere else. */
+/* Design tokens ("Signal Grid"). Change colours, type and spacing here and nowhere else. */
 :root {
   /* colour */
-  --paper: #faf8f3;        /* page, header, footer */
-  --paper-raised: #fffdf9; /* behind images, the one callout, the form iframe */
-  --ink: #1b1a17;          /* text, titles, primary button border, focus ring */
-  --graphite: #5e5a52;     /* labels, meta, bylines, numerals, summaries in lists */
-  --rule: #e6e1d6;         /* hairlines (decorative) */
-  --rule-strong: #8a8578;  /* link underlines, quiet button and iframe borders (non-text, 3.47:1) */
-  --horizon: #c2bfb6;      /* the gesture's arc and the end mark only */
-  --ember: #8a4b0f;        /* the one text accent: "live" labels only */
-  --sun: #f2a034;          /* logo orange. NEVER text. Only the seven rays of the gesture */
+  --white: #ffffff;    /* page, header */
+  --ink: #101214;      /* text, strong rules, default button, footer background */
+  --ink-2: #41464d;    /* secondary text, summaries, nav links */
+  --ink-3: #636971;    /* meta, numerals, captions (5.5:1 on white; do not go lighter) */
+  --line: #dfe2e6;     /* row hairlines (decorative) */
+  --line-2: #8b9199;   /* breadcrumb separators, prose link underlines (non-text) */
+  --surface: #f3f4f6;  /* ONLY the next-event block, and the mobile contents box */
+  --sun: #f5a11e;      /* logo orange: backgrounds and the "live" square only, always with ink text on it */
+  --sun-deep: #8a4700; /* the only coloured text: "live / coming up" tags */
+  --on-ink-2: #b6bbc2; /* secondary text on the ink footer */
+  --on-ink-line: #353a41;
 
-  /* type */
-  --font-serif: 'Spectral', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
-  --font-sc: 'Spectral SC', 'Spectral', Georgia, serif;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  /* type: one family, hierarchy by size and weight */
+  --font: 'Schibsted Grotesk Variable', 'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif;
 
-  --text-xs: 0.75rem;     /* 12 labels */
-  --text-sm: 0.875rem;    /* 14 meta, buttons */
-  --text-base: 1.0625rem; /* 17 body */
-  --text-md: 1.1875rem;   /* 19 row titles, prose, lede */
-  --text-lg: clamp(1.3rem, 1.15rem + 0.7vw, 1.6rem);     /* 21 to 26 section titles */
-  --text-title: clamp(1.65rem, 1.1rem + 2.5vw, 2.7rem);  /* 27 to 43 event and post titles */
-  --text-2xl: clamp(1.9rem, 1.4rem + 2.6vw, 3rem);       /* 31 to 48 page titles */
-  --text-display: clamp(2.5rem, 1.2rem + 6.5vw, 5.5rem); /* 40 to 88 home nameplate */
-
-  /* space */
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-5: 1.5rem;
-  --space-6: 2rem;
-  --space-7: 3rem;
-  --space-8: 4rem;
+  --t-13: 0.8125rem;  /* footer headings and legal line only */
+  --t-14: 0.875rem;   /* meta, tags, labels: the smallest size that carries a fact */
+  --t-15: 0.9375rem;  /* buttons, links, small body, nav */
+  --t-17: 1.0625rem;  /* body */
+  --t-19: 1.1875rem;  /* prose, compact row titles */
+  --t-22: clamp(1.1875rem, 1.1rem + 0.45vw, 1.375rem);      /* row headlines, ledes */
+  --t-24: clamp(1.25rem, 1.1rem + 0.7vw, 1.5rem);           /* event titles, prose h2 */
+  --t-h2: clamp(1.75rem, 1.35rem + 1.4vw, 2.25rem);         /* section headings in the rail */
+  --t-lead: clamp(1.875rem, 1.3rem + 2.2vw, 2.75rem);       /* lead post title */
+  --t-48: clamp(2rem, 1.2rem + 3vw, 3rem);                  /* page titles, date numerals */
+  --t-article: clamp(2.125rem, 1.1rem + 4.6vw, 4.25rem);    /* article h1 */
+  --t-display: clamp(2.375rem, 1rem + 5.6vw, 4.75rem);      /* home h1 only */
 
   /* layout */
   --gutter: 1rem;
-  --wrap: 72rem;
-  --list: 46rem;     /* every row list */
-  --measure: 38rem;  /* prose, calls to action */
-  --radius: 2px;     /* the only radius */
-  --lead: 2.75rem;   /* first column of a row: numeral or date */
-  --lead-gap: 0.75rem;
-  --header-h: 3.5rem;
+  --col-gap: 1rem;
+  --wrap: 77rem;
+  --sec-y: 3rem;       /* bottom padding of a section */
 }
 @media (min-width: 40rem) {
-  :root { --gutter: 1.5rem; --lead: 3.5rem; --lead-gap: 1.5rem; }
-}
-@media (min-width: 52rem) {
-  :root { --header-h: 4.25rem; }
+  :root { --gutter: 1.5rem; --col-gap: 1.5rem; --sec-y: 4rem; }
 }
 @media (min-width: 64rem) {
-  :root { --gutter: 2.5rem; }
+  :root { --gutter: 2.5rem; --col-gap: 2rem; --sec-y: 5rem; }
 }
