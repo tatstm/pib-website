@@ -211,6 +211,7 @@ content:
       - { name: instagramUrl, label: Instagram link, type: string, description: Leave as TODO to hide it. }
       - { name: formUrl, label: Google Form link (share link), type: string }
       - { name: formEmbedUrl, label: Google Form embed link, type: string, description: 'The src="..." address from Send → Embed.' }
+      - { name: quizStatsUrl, label: Quiz stats service address, type: string, description: Set up once by whoever maintains the site. Leave as TODO to show no percentages. }
       - { name: footerLine, label: Footer line, type: string, required: true }
       - name: photos
         label: Photos (optional)

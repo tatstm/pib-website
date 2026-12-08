@@ -8,6 +8,8 @@ email: TODO
 instagramUrl: "https://www.instagram.com/miltonacadpublicissuesboard/"
 formUrl: TODO
 formEmbedUrl: TODO
+# Quiz stats service (see workers/quiz-stats). While this is TODO the quiz works but shows no percentages.
+quizStatsUrl: TODO
 footerLine: Student-run. Posts reflect their authors' views.
 # Optional photos. The first one appears beside the headline on the home page and all of them
 # appear in a grid on the About page. Put the image files in src/assets/photos/ and list them:

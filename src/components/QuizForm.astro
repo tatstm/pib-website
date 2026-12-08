@@ -1,12 +1,16 @@
 ---
 import type { Quiz } from '../lib/content';
-import { href } from '../lib/site';
+import { site, href } from '../lib/site';
 import { typo } from '../lib/typo';
 
 /**
  * The quiz works without any JavaScript. Each option is a radio button; CSS shows the
  * verdict and explanation once a question is answered, and CSS counters keep the score.
  * "Start again" is a plain form reset.
+ *
+ * One optional extra needs a script: when site.yaml has a quizStatsUrl, each first answer is sent
+ * to that service as a bare count (quiz, question number, right or wrong) and the reader sees what
+ * share of answers so far were right. Without the setting, or without JavaScript, the quiz is unchanged.
  */
 interface Props {
   quiz: Quiz;
@@ -23,7 +27,7 @@ const link = q.readMore && (/^https?:/.test(q.readMore.url) ? q.readMore.url : h
 ---
 
 <style set:html={doneCss} />
-<form class="quiz" id={`quiz-${quiz.id}`} aria-label={q.title}>
+<form class="quiz" id={`quiz-${quiz.id}`} aria-label={q.title} data-quiz={quiz.id} data-stats={site.quizStatsUrl}>
   <ol class="quiz-qs">
     {
       q.questions.map((item, i) => (
@@ -48,6 +52,7 @@ const link = q.readMore && (/^https?:/.test(q.readMore.url) ? q.readMore.url : h
               <p class="verdict verdict--right">Correct.</p>
               <p class="verdict verdict--wrong">Not quite. The answer is “{typo(item.options[item.answer - 1])}”.</p>
               <p class="why">{typo(item.explanation)}</p>
+              <p class="stat" data-stat hidden />
             </div>
           </fieldset>
         </li>
@@ -66,3 +71,51 @@ const link = q.readMore && (/^https?:/.test(q.readMore.url) ? q.readMore.url : h
     </div>
   </div>
 </form>
+
+{
+  site.quizStatsUrl && (
+    <script is:inline>
+      (() => {
+        for (const form of document.querySelectorAll('form.quiz[data-stats]')) {
+          const api = form.dataset.stats;
+          const quiz = form.dataset.quiz;
+          const key = `pib-quiz-${quiz}`;
+          // Questions this browser has already counted, so "Start again" never counts twice.
+          let sent = [];
+          try { sent = JSON.parse(localStorage.getItem(key) || '[]'); } catch {}
+          let known = null;
+          const show = (li, s) => {
+            const out = li.querySelector('[data-stat]');
+            if (!out || !s || !s.total) return;
+            const pct = Math.round((s.correct / s.total) * 100);
+            out.textContent = s.total === 1 ? 'You are the first to answer this one.' : `${pct}% of ${s.total} answers so far were right.`;
+            out.hidden = false;
+          };
+          form.addEventListener('change', async (e) => {
+            const input = e.target;
+            if (!(input instanceof HTMLInputElement) || input.type !== 'radio') return;
+            const li = input.closest('.quiz-q');
+            const q = Number(input.name.slice(1));
+            // An answer is final: lock the other options (this also stops arrow keys changing it).
+            for (const other of li.querySelectorAll('input[type=radio]')) if (other !== input) other.disabled = true;
+            try {
+              if (sent.includes(q)) {
+                known ??= (await (await fetch(`${api}/stats?quiz=${quiz}`)).json()).questions;
+                show(li, known[q]);
+              } else {
+                sent.push(q);
+                try { localStorage.setItem(key, JSON.stringify(sent)); } catch {}
+                const res = await fetch(`${api}/answer`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ quiz, q, correct: input.classList.contains('is-right') }) });
+                if (res.ok) show(li, await res.json());
+              }
+            } catch {}
+          });
+          form.addEventListener('reset', () => {
+            for (const input of form.querySelectorAll('input[type=radio]')) input.disabled = false;
+            for (const out of form.querySelectorAll('[data-stat]')) out.hidden = true;
+          });
+        }
+      })();
+    </script>
+  )
+}

@@ -49,3 +49,17 @@ Everything next year's board needs to keep the site running. Update this file wh
 - [ ] Add photos from Instagram under Site settings > Photos (see EDITING.md), with consent.
 - [ ] Confirm the Straus Dessert location, the About copy and the neutrality statement.
 - [ ] Edit the midterms explainer for neutrality and sourcing before it is published.
+
+## Quiz percentages (optional)
+
+After a reader answers a quiz question, the site can show what share of answers so far were right. This needs a small counting service, because the site itself is static. The code is in `workers/quiz-stats/` and runs on Cloudflare's free plan. It stores one row of counts per question and nothing about who answered.
+
+One-time setup, from `workers/quiz-stats/`:
+
+1. `npx wrangler login`
+2. `npx wrangler d1 create pib-quiz-stats`, then paste the printed `database_id` into `wrangler.jsonc`.
+3. `npx wrangler d1 execute pib-quiz-stats --remote --file schema.sql`
+4. `npx wrangler deploy`. It prints the service address (ending in `workers.dev`).
+5. Put that address in **Site settings > Quiz stats service address** (`quizStatsUrl` in `src/data/site.yaml`).
+
+When the site moves to its own domain, add the new address to `ALLOWED_ORIGINS` in `wrangler.jsonc` and deploy again. While `quizStatsUrl` is `TODO` the quiz works as before, with no percentages and no script on the page.

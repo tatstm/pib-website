@@ -11,6 +11,8 @@ const schema = z.object({
   instagramUrl: z.string(),
   formUrl: z.string(),
   formEmbedUrl: z.string(),
+  // Address of the quiz stats service (workers/quiz-stats). TODO or missing: the quiz shows no percentages.
+  quizStatsUrl: z.string().default('TODO'),
   footerLine: z.string(),
   // Optional photos (home hero and About). Empty by default: nothing renders until one is added.
   photos: z
@@ -45,6 +47,7 @@ export const site = {
   instagramUrl: opt(raw.instagramUrl),
   formUrl: opt(raw.formUrl),
   formEmbedUrl: opt(raw.formEmbedUrl),
+  quizStatsUrl: opt(raw.quizStatsUrl)?.replace(/\/$/, ''),
   /** Raw photo entries; src/lib/photos.ts turns them into optimised images. */
   photos: raw.photos ?? [],
 };

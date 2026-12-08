@@ -633,6 +633,7 @@ a.tag:hover { color: var(--ink); text-decoration: underline; text-underline-offs
 .quiz-reveal .verdict { display: none; font-weight: 700; font-size: var(--t-19); letter-spacing: -0.01em; }
 .quiz-q:has(.is-right:checked) .verdict--right, .quiz-q:has(.is-wrong:checked) .verdict--wrong { display: block; }
 .quiz-reveal .why { color: var(--ink-2); margin-top: 0.375rem; text-wrap: pretty; }
+.quiz-reveal .stat { margin-top: 0.625rem; font-size: var(--t-15); font-weight: 600; }
 .quiz input:checked { counter-increment: answered; }
 .quiz input.is-right:checked { counter-increment: answered score; }
 .quiz-score { border-top: 1px solid var(--ink); padding-top: 1.5rem; }

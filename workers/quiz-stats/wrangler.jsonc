@@ -1,0 +1,14 @@
+{
+  // Counts quiz answers for the PIB site. Deploy with: npx wrangler deploy (from this folder).
+  "name": "pib-quiz-stats",
+  "main": "src/index.js",
+  "compatibility_date": "2026-09-28",
+  "d1_databases": [
+    // Fill in database_id with the id printed by: npx wrangler d1 create pib-quiz-stats
+    { "binding": "DB", "database_name": "pib-quiz-stats", "database_id": "TODO" }
+  ],
+  "vars": {
+    // Sites allowed to record answers. Add the real domain when the site moves.
+    "ALLOWED_ORIGINS": "https://tatstm.github.io,http://localhost:4321"
+  }
+}

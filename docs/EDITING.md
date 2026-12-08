@@ -55,7 +55,7 @@ The day after the event, it moves from "Upcoming" to "Past" by itself.
 4. Write a sentence or two saying why the answer is right. Readers see it as soon as they answer, so stick to facts that a brief item or a linked source backs up.
 5. Optional: add a "read more" link to the brief or post the answers come from. It appears beside the score.
 
-The newest quiz is shown on the home page and at the top of the Quiz page. Readers pick an answer, see at once whether they were right, and get a score at the end. Nothing is saved or sent anywhere.
+The newest quiz is shown on the home page and at the top of the Quiz page. Readers pick an answer, see at once whether they were right, and get a score at the end. If the quiz stats service is set up (see HANDOVER.md), each answer is counted anonymously so readers can see what share of answers were right; nothing else is saved.
 
 ## Update the board (each September)
 
