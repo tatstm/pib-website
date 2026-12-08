@@ -62,7 +62,7 @@ const board = [...all.filter((m) => !isAdviser(m)), ...all.filter(isAdviser)];
           {board.map((m) => (
             <li>
               <span class="name">{typo(m.data.name)}</span>
-              <span class="meta">{m.data.role}{m.data.classYear && ` · Class of ${m.data.classYear}`}</span>
+              <span class="meta">{[m.data.role !== 'Board Member' && m.data.role, m.data.classYear && `Class of ${m.data.classYear}`].filter(Boolean).join(' · ')}</span>
               {m.data.focus && <span class="focus">{typo(m.data.focus)}</span>}
               {m.data.email && <a class="mail" href={`mailto:${m.data.email}`}>{m.data.email}</a>}
             </li>
