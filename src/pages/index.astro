@@ -7,7 +7,7 @@ import EventRow from '../components/EventRow.astro';
 import PostList from '../components/PostList.astro';
 import Pillars from '../components/Pillars.astro';
 import JoinBand from '../components/JoinBand.astro';
-import { getBriefs, getEvents, getPosts, plural } from '../lib/content';
+import { getBriefs, getEvents, getPosts, getQuizzes, plural } from '../lib/content';
 import { longDate, isoDate, eventMonth, eventDayNum, eventYear, eventDateTimeAttr } from '../lib/dates';
 import { site, href } from '../lib/site';
 import { photos } from '../lib/photos';
@@ -18,7 +18,11 @@ const events = await getEvents();
 const upcoming = events.upcoming.slice(0, 2);
 const recent = events.past.slice(0, 2);
 const allPosts = await getPosts();
-const posts = allPosts.slice(0, 4);
+// Events and their recaps lead the page; the news (brief, quiz, other posts) follows.
+const recaps = allPosts.filter((p) => p.data.type === 'recap').slice(0, 3);
+const otherPosts = allPosts.filter((p) => p.data.type !== 'recap');
+const posts = otherPosts.slice(0, 4);
+const [quiz] = await getQuizzes();
 const photo = photos[0];
 
 // Brief: the first three items in full, the rest named in one line.
@@ -36,19 +40,16 @@ const nn = (i: number) => String(i + 1).padStart(2, '0');
       <h1>{site.mission}</h1>
       <div class="hero-side">
         <p class="hero-lede">{typo(site.description)}</p>
-        <!-- One action. It only promises what exists: no "this week's brief" before the first brief. -->
+        <!-- One action. Events lead; it only promises what exists. -->
         <div class="hero-actions btn-row">
           {
-            brief ? (
-              <Fragment>
-                <a class="btn btn--sun btn--lg" href={briefUrl}>Read this week’s brief<span class="arrow" aria-hidden="true">→</span></a>
-                {events.all.length > 0 && <a class="link" href={href('/events/')}><span class="t">See events</span></a>}
-              </Fragment>
-            ) : events.all.length > 0 ? (
+            events.all.length > 0 ? (
               <Fragment>
                 <a class="btn btn--sun btn--lg" href={href('/events/')}>See events<span class="arrow" aria-hidden="true">→</span></a>
-                <a class="link" href={href('/about/')}><span class="t">About the board</span></a>
+                {brief ? <a class="link" href={briefUrl}><span class="t">Read this week’s brief</span></a> : <a class="link" href={href('/about/')}><span class="t">About the board</span></a>}
               </Fragment>
+            ) : brief ? (
+              <a class="btn btn--sun btn--lg" href={briefUrl}>Read this week’s brief<span class="arrow" aria-hidden="true">→</span></a>
             ) : (
               <a class="btn btn--sun btn--lg" href={href('/about/')}>About the board<span class="arrow" aria-hidden="true">→</span></a>
             )
@@ -65,6 +66,32 @@ const nn = (i: number) => String(i + 1).padStart(2, '0');
       }
     </div>
   </section>
+
+  {
+    (upcoming.length > 0 || recent.length > 0) && (
+      <Section title={upcoming.length > 0 ? 'Events' : 'Recent events'} id="events" linkLabel="All events" linkHref={href('/events/')}>
+        <Fragment slot="fact">
+          {next ? (
+            <Fragment>Next: <time datetime={eventDateTimeAttr(next.data.start)}>{eventMonth(next.data.start)} {eventDayNum(next.data.start)}, {eventYear(next.data.start)}</time></Fragment>
+          ) : (
+            <Fragment>{plural(events.past.length, 'event')} so far</Fragment>
+          )}
+        </Fragment>
+        {upcoming.map((event) => (event.data.poster ? <ol class="events"><li><EventRow event={event} live /></li></ol> : <EventNext event={event} />))}
+        {upcoming.length > 0 && recent.length > 0 && <h3 class="sub">Recent events</h3>}
+        {recent.length > 0 && <ol class="events">{recent.map((event) => <li><EventRow event={event} heading={upcoming.length > 0 ? 'h4' : 'h3'} /></li>)}</ol>}
+      </Section>
+    )
+  }
+
+  {
+    recaps.length > 0 && (
+      <Section title="Event recaps" id="recaps" linkLabel="All recaps" linkHref={href('/posts/type/recap/')}>
+        <Fragment slot="fact">What was said, for anyone who missed it</Fragment>
+        <PostList posts={recaps} />
+      </Section>
+    )
+  }
 
   {
     brief ? (
@@ -95,18 +122,16 @@ const nn = (i: number) => String(i + 1).padStart(2, '0');
   }
 
   {
-    (upcoming.length > 0 || recent.length > 0) && (
-      <Section title={upcoming.length > 0 ? 'Events' : 'Recent events'} id="events" linkLabel="All events" linkHref={href('/events/')}>
-        <Fragment slot="fact">
-          {next ? (
-            <Fragment>Next: <time datetime={eventDateTimeAttr(next.data.start)}>{eventMonth(next.data.start)} {eventDayNum(next.data.start)}, {eventYear(next.data.start)}</time></Fragment>
-          ) : (
-            <Fragment>{plural(events.past.length, 'event')} so far</Fragment>
-          )}
-        </Fragment>
-        {upcoming.map((event) => (event.data.poster ? <ol class="events"><li><EventRow event={event} live /></li></ol> : <EventNext event={event} />))}
-        {upcoming.length > 0 && recent.length > 0 && <h3 class="sub">Recent events</h3>}
-        {recent.length > 0 && <ol class="events">{recent.map((event) => <li><EventRow event={event} heading={upcoming.length > 0 ? 'h4' : 'h3'} /></li>)}</ol>}
+    quiz && (
+      <Section title="News quiz" id="quiz" linkLabel="All quizzes" linkHref={href('/quiz/')} short>
+        <Fragment slot="fact">{plural(quiz.data.questions.length, 'question')}</Fragment>
+        <div class="quiz-tease">
+          <div>
+            <h3><a href={href(`/quiz/${quiz.id}/`)}>{typo(quiz.data.title)}</a></h3>
+            {quiz.data.intro && <p class="sum">{typo(quiz.data.intro)}</p>}
+          </div>
+          <a class="btn" href={href(`/quiz/${quiz.id}/`)}>Take the quiz<span class="arrow" aria-hidden="true">→</span></a>
+        </div>
       </Section>
     )
   }
@@ -114,7 +139,7 @@ const nn = (i: number) => String(i + 1).padStart(2, '0');
   {
     posts.length > 0 && (
       <Section title="Latest posts" id="posts" linkLabel="All posts" linkHref={href('/posts/')}>
-        <Fragment slot="fact">{plural(allPosts.length, 'post')}</Fragment>
+        <Fragment slot="fact">{plural(otherPosts.length, 'post')}</Fragment>
         <PostList posts={posts} />
       </Section>
     )

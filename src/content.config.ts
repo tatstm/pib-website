@@ -54,17 +54,6 @@ const brief = defineCollection({
           credit: z.string().optional(),
         })
         .optional(),
-      // Phase 2: defined now so quizzes can be added later without a migration.
-      quiz: z
-        .array(
-          z.object({
-            question: z.string().min(1),
-            options: z.array(z.string()).min(3).max(4),
-            answer: z.number().int().min(0),
-            explanation: z.string().min(1),
-          }),
-        )
-        .optional(),
       draft: z.boolean().default(false),
     }),
 });
@@ -131,4 +120,32 @@ const board = defineCollection({
       .refine((b) => !b.photo || !!b.photoAlt, { path: ['photoAlt'], message: 'Add alt text (photoAlt) describing the photo.' }),
 });
 
-export const collections = { brief, posts, events, board };
+/**
+ * The news quiz. One file per quiz. "answer" counts from 1: answer 2 means the second option.
+ */
+const quizzes = defineCollection({
+  loader: glob({ base: './src/content/quizzes', pattern: '*.{yaml,yml}' }),
+  schema: z.object({
+    title: z.string().min(1),
+    date: z.coerce.date(),
+    intro: z.string().max(240, 'The intro is 240 characters at most.').optional(),
+    /** Where the answers come from: a link readers can follow after the quiz. */
+    readMore: z.object({ label: z.string().min(1), url: z.string().min(1) }).optional(),
+    questions: z
+      .array(
+        z
+          .object({
+            question: z.string().min(1),
+            options: z.array(z.string().min(1)).min(2, 'A question needs at least two options.').max(4, 'A question has four options at most.'),
+            answer: z.number().int().min(1, 'The answer counts from 1: 1 is the first option.'),
+            explanation: z.string().min(1, 'Say why the answer is right, in a sentence or two.'),
+          })
+          .refine((q) => q.answer <= q.options.length, { path: ['answer'], message: 'The answer number is larger than the number of options.' }),
+      )
+      .min(3, 'A quiz needs at least 3 questions.')
+      .max(12, 'A quiz has 12 questions at most.'),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { brief, posts, events, board, quizzes };

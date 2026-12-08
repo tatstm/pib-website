@@ -8,9 +8,10 @@ interface Props {
 }
 const { section } = Astro.props;
 const nav = [
-  { id: 'brief', label: 'Weekly Brief', path: '/brief/' },
   { id: 'events', label: 'Events', path: '/events/' },
   { id: 'posts', label: 'Posts', path: '/posts/' },
+  { id: 'brief', label: 'Weekly Brief', path: '/brief/' },
+  { id: 'quiz', label: 'Quiz', path: '/quiz/' },
   { id: 'about', label: 'About', path: '/about/' },
 ];
 ---
@@ -31,7 +32,7 @@ const nav = [
       <span class="long">Get involved</span><span class="short">Join</span>
     </a>
   </div>
-  <!-- Below 58rem the same four links sit in a second row: no menu button, nothing hidden. -->
+  <!-- Below 58rem the same five links sit in a second row: no menu button, nothing hidden. -->
   <div class="nav-row">
     <nav class="wrap nav" aria-label="Main, small screens">
       <ul>

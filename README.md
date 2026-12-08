@@ -1,6 +1,6 @@
 # Public Issues Board website
 
-The website for Milton Academy's Public Issues Board (PIB): the Weekly Brief, events, posts, About and Get Involved.
+The website for Milton Academy's Public Issues Board (PIB): events, posts, the Weekly Brief, a news quiz, About and Get Involved.
 
 **Demo:** https://tatstm.github.io/pib-website/ (preview build: shows `[SAMPLE]` drafts and is hidden from search engines)
 

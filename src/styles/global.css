@@ -540,6 +540,72 @@ a.tag:hover { color: var(--ink); text-decoration: underline; text-underline-offs
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
 }
+/* ---------- quiz (no JavaScript: radio buttons, :has() and CSS counters) ---------- */
+.quiz-meta { margin-top: 1rem; }
+.quiz-sec { padding-top: 0; border-top: 1px solid var(--ink); }
+.quiz-field { grid-column: 1 / -1; min-width: 0; }
+@media (min-width: 58rem) { .quiz-field { grid-column: 4 / span 7; } }
+.quiz { counter-reset: score answered; }
+.quiz-q { border-top: 1px solid var(--line); padding: 1.75rem 0 2rem; }
+.quiz-q:first-child { border-top: 0; }
+.quiz fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.quiz legend { padding: 0; display: block; width: 100%; }
+.quiz legend .n { display: block; font-size: var(--t-14); font-weight: 600; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.quiz legend h2, .quiz legend h3 { font-size: var(--t-24); font-weight: 700; letter-spacing: -0.022em; line-height: 1.18; margin-top: 0.375rem; text-wrap: balance; max-width: 26em; }
+.quiz-opts { display: grid; gap: 0.5rem; margin-top: 1.125rem; }
+.quiz-opt { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 0.75rem; min-height: 3.25rem; padding: 0.75rem 1rem; border: 1.5px solid var(--line-2); cursor: pointer; font-weight: 500; line-height: 1.35; }
+.quiz-opt input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.quiz-opt .box { width: 1.125rem; height: 1.125rem; border: 1.5px solid var(--ink); background: var(--white); flex: none; }
+.quiz-opt .mark { display: none; font-size: var(--t-14); font-weight: 600; white-space: nowrap; }
+.quiz-opt:hover { border-color: var(--ink); }
+.quiz-opt:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; }
+.quiz-opt:has(input:checked) .box { background: var(--ink); box-shadow: inset 0 0 0 3px var(--white); }
+/* once a question is answered: lock it, mark the right option, name the reader's choice */
+.quiz-q:has(input:checked) .quiz-opt { pointer-events: none; cursor: default; color: var(--ink-3); border-color: var(--line); }
+.quiz-q:has(input:checked) .quiz-opt .box { border-color: var(--line-2); }
+.quiz-q:has(input:checked) .quiz-opt:has(.is-right) { color: var(--ink); border-color: var(--ink); border-width: 2px; font-weight: 700; }
+.quiz-q:has(input:checked) .quiz-opt:has(.is-right) .mark--right { display: inline; }
+.quiz-q:has(input:checked) .quiz-opt:has(.is-wrong:checked) { color: var(--ink); border-color: var(--ink); border-style: dashed; }
+.quiz-q:has(input:checked) .quiz-opt:has(.is-wrong:checked) .txt { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.quiz-q:has(input:checked) .quiz-opt:has(.is-wrong:checked) .mark--yours { display: inline; }
+.quiz-q:has(input:checked) .quiz-opt:has(input:checked) .box { border-color: var(--ink); }
+.quiz-reveal { display: none; margin-top: 1.125rem; padding-left: 1rem; border-left: 3px solid var(--ink); max-width: 38em; }
+.quiz-q:has(input:checked) .quiz-reveal { display: block; }
+.quiz-reveal .verdict { display: none; font-weight: 700; font-size: var(--t-19); letter-spacing: -0.01em; }
+.quiz-q:has(.is-right:checked) .verdict--right, .quiz-q:has(.is-wrong:checked) .verdict--wrong { display: block; }
+.quiz-reveal .why { color: var(--ink-2); margin-top: 0.375rem; text-wrap: pretty; }
+.quiz input:checked { counter-increment: answered; }
+.quiz input.is-right:checked { counter-increment: answered score; }
+.quiz-score { border-top: 1px solid var(--ink); padding-top: 1.5rem; }
+.quiz-score .count-answered::before { content: counter(answered); }
+.quiz-score .count-score::before { content: counter(score); }
+.quiz-score .progress { font-weight: 600; }
+.quiz-score .final { display: none; }
+.quiz-score .big { font-size: var(--t-display); font-weight: 700; letter-spacing: -0.04em; line-height: 1; margin-top: 0.25rem; font-variant-numeric: tabular-nums; }
+.quiz-score .big .of { font-size: var(--t-22); font-weight: 500; letter-spacing: -0.01em; color: var(--ink-2); }
+/* The rule that swaps the progress line for the final score is written per quiz in QuizForm.astro,
+   because :has() cannot be nested and the selector depends on the number of questions. */
+.quiz-score .btn-row { margin-top: 1.5rem; }
+.quiz button.btn { font-family: inherit; cursor: pointer; }
+@media (max-width: 30rem) {
+  .quiz-opt { grid-template-columns: auto minmax(0, 1fr); }
+  .quiz-opt .mark { grid-column: 2; margin-top: 0.125rem; }
+}
+/* Browsers without :has() (before 2023) cannot run the quiz, so they get the answers as a study sheet. */
+@supports not selector(:has(*)) {
+  .quiz-reveal { display: block; }
+  .quiz-reveal .verdict--wrong { display: block; font-size: 0; }
+  .quiz-reveal .verdict--wrong::before { content: 'Answer'; font-size: var(--t-14); }
+  .quiz-score { display: none; }
+}
+/* home teaser */
+.quiz-tease { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem 2rem; align-items: center; }
+.quiz-tease h3 { font-size: var(--t-lead); font-weight: 700; letter-spacing: -0.035em; line-height: 1.04; text-wrap: balance; }
+.quiz-tease h3 a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.14em; }
+.quiz-tease .sum { color: var(--ink-2); margin-top: 0.75rem; max-width: 34em; font-size: var(--t-19); line-height: 1.5; text-wrap: pretty; }
+.quiz-tease .btn { justify-self: start; }
+@media (min-width: 48rem) { .quiz-tease { grid-template-columns: minmax(0, 1fr) auto; } }
+
 @media print {
   .site-header .nav, .site-header .btn, .join, .site-footer, .preview-note, .toc, .pager-sec { display: none; }
 }

@@ -47,6 +47,16 @@ The day after the event, it moves from "Upcoming" to "Past" by itself.
    - An **Explainer** must list at least one **Source**.
 6. Press **Save**.
 
+## Make a quiz
+
+1. Open **Quizzes** and choose **Add an entry**.
+2. Give it a title and a date, and write 3 to 12 questions.
+3. For each question, add 2 to 4 options, then type the number of the right one (1 for the first option, 2 for the second).
+4. Write a sentence or two saying why the answer is right. Readers see it as soon as they answer, so stick to facts that a brief item or a linked source backs up.
+5. Optional: add a "read more" link to the brief or post the answers come from. It appears beside the score.
+
+The newest quiz is shown on the home page and at the top of the Quiz page. Readers pick an answer, see at once whether they were right, and get a score at the end. Nothing is saved or sent anywhere.
+
 ## Update the board (each September)
 
 Open **Board**. Add new members, and switch **On the board now** off for people who have left. Do not delete them. Add a name only with that person's consent. The About page lists names, roles and class years; it does not show portraits.

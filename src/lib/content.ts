@@ -8,6 +8,7 @@ export type Brief = CollectionEntry<'brief'>;
 export type Post = CollectionEntry<'posts'>;
 export type Event = CollectionEntry<'events'>;
 export type Member = CollectionEntry<'board'>;
+export type Quiz = CollectionEntry<'quizzes'>;
 
 export async function getBriefs(): Promise<Brief[]> {
   return (await getCollection('brief', visible)).sort((a, b) => +b.data.date - +a.data.date);
@@ -32,6 +33,10 @@ export async function getPosts(): Promise<Post[]> {
     }
   }
   return posts;
+}
+
+export async function getQuizzes(): Promise<Quiz[]> {
+  return (await getCollection('quizzes', visible)).sort((a, b) => +b.data.date - +a.data.date);
 }
 
 export async function getBoard(): Promise<Member[]> {

@@ -1,0 +1,42 @@
+---
+import Base from '../../layouts/Base.astro';
+import Crumbs from '../../components/Crumbs.astro';
+import QuizForm from '../../components/QuizForm.astro';
+import { getQuizzes, plural } from '../../lib/content';
+import { longDate, isoDate } from '../../lib/dates';
+import { href } from '../../lib/site';
+import { typo } from '../../lib/typo';
+
+export async function getStaticPaths() {
+  const quizzes = await getQuizzes();
+  return quizzes.map((quiz, i) => ({ params: { slug: quiz.id }, props: { quiz, newer: quizzes[i - 1], older: quizzes[i + 1] } }));
+}
+const { quiz, newer, older } = Astro.props;
+const q = quiz.data;
+---
+
+<Base title={q.title} description={q.intro ?? `A ${q.questions.length}-question news quiz from Milton's Public Issues Board.`} section="quiz">
+  <div class="wrap grid page-head">
+    <Crumbs trail={[{ label: 'Quiz', path: '/quiz/' }]} />
+    <h1>{typo(q.title)}</h1>
+    {q.intro && <p class="lede">{typo(q.intro)}</p>}
+    <p class="meta quiz-meta">{plural(q.questions.length, 'question')} · <time datetime={isoDate(q.date)}>{longDate(q.date)}</time></p>
+  </div>
+  <section class="sec quiz-sec">
+    <div class="wrap grid">
+      <div class="quiz-field"><QuizForm quiz={quiz} /></div>
+    </div>
+  </section>
+  <div class="pager-sec">
+    <nav class="wrap pager" aria-label="Other quizzes">
+      {older && <a href={href(`/quiz/${older.id}/`)}><span class="meta">Earlier quiz</span><b>{typo(older.data.title)}</b></a>}
+      {
+        newer ? (
+          <a class="end" href={href(`/quiz/${newer.id}/`)}><span class="meta">Newer quiz</span><b>{typo(newer.data.title)}</b></a>
+        ) : (
+          <a class="end" href={href('/quiz/')}><span class="meta">Back to</span><b>All quizzes <span class="arrow" aria-hidden="true">→</span></b></a>
+        )
+      }
+    </nav>
+  </div>
+</Base>

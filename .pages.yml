@@ -166,6 +166,37 @@ content:
       - { name: active, label: On the board now, type: boolean, default: true, description: Switch off for leavers instead of deleting them. }
       - { name: draft, component: draft }
 
+  - name: quizzes
+    label: Quizzes
+    type: collection
+    path: src/content/quizzes
+    filename: '{primary}.yaml'
+    view:
+      fields: [title, date, draft]
+      primary: title
+      default: { sort: date, order: desc }
+    fields:
+      - { name: title, label: Title, type: string, required: true, description: 'e.g. "The news quiz: week of December 7"' }
+      - { name: date, label: Date, type: date, required: true }
+      - { name: intro, label: Intro (optional), type: text, description: One or two sentences, 240 characters at most. }
+      - name: readMore
+        label: Read more link (optional)
+        type: object
+        description: Shown with the score. Where the answers come from.
+        fields:
+          - { name: label, label: Link text, type: string }
+          - { name: url, label: Link, type: string, description: 'A full link, or a page on this site such as /brief/2026-12-07/' }
+      - name: questions
+        label: Questions (3 to 12)
+        type: object
+        list: { min: 3, max: 12 }
+        fields:
+          - { name: question, label: Question, type: string, required: true }
+          - { name: options, label: Options (2 to 4), type: string, required: true, list: { min: 2, max: 4 } }
+          - { name: answer, label: Number of the right option, type: number, required: true, description: 1 for the first option, 2 for the second, and so on. }
+          - { name: explanation, label: Why it is right, type: text, required: true, description: One or two sentences, shown after the reader answers. Facts only, from a source. }
+      - { name: draft, component: draft }
+
   - name: site
     label: Site settings
     type: file

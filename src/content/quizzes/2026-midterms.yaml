@@ -1,0 +1,67 @@
+title: "The 2026 midterms quiz"
+date: 2026-12-07
+intro: "Eight questions on who won, what changed and what Massachusetts decided. Every answer is in PIB's breakdown of the midterm elections."
+readMore:
+  label: "Read PIB's breakdown of the 2026 midterm elections"
+  url: /posts/midterm-elections-2026-explainer/
+questions:
+  - question: "How many of the 435 House seats were on the ballot?"
+    options:
+      - "About a third of them"
+      - "Half of them"
+      - "All 435"
+    answer: 3
+    explanation: "Representatives serve two-year terms, so every House seat is up in every midterm. Senators serve six years, so only about a third of the Senate is up at a time."
+  - question: "When the new Congress convenes, how will the Senate be divided?"
+    options:
+      - "50 to 50"
+      - "53 to 47"
+      - "54 to 46"
+      - "56 to 44"
+    answer: 4
+    explanation: "Democrats will hold 56 seats to Republicans' 44, according to AFP, counting independents who caucus with the Democrats. The count stood at 54 on election night, before Mississippi and Alaska were called."
+  - question: "The AP described the new House majority of at least 258 seats as the largest since which year?"
+    options:
+      - "1974"
+      - "1992"
+      - "2008"
+      - "2018"
+    answer: 2
+    explanation: "The AP reported on 22 November that Democrats had won at least 258 seats, the largest House majority since 1992, with four races still outstanding."
+  - question: "How many Senate seats moved from Republicans to Democrats?"
+    options:
+      - "Five"
+      - "Seven"
+      - "Nine"
+    answer: 3
+    explanation: "Nine: North Carolina, Maine, Ohio, Texas, Iowa, Kansas, South Carolina, Mississippi and Alaska. Earlier counts of seven came before the last two races were called."
+  - question: "Before this election, when had Democrats last won a US Senate race in Kansas?"
+    options:
+      - "1932"
+      - "1964"
+      - "1988"
+      - "2008"
+    answer: 1
+    explanation: "Adam Hamilton defeated Sen. Roger Marshall. Democrats had not won a Senate race in Kansas since 1932."
+  - question: "Massachusetts Question 1 passed with about 86% of the vote. What does it do?"
+    options:
+      - "Lets voters register on Election Day"
+      - "Extends the public records law to the Legislature and the governor's office"
+      - "Replaces party primaries with a single primary for all candidates"
+    answer: 2
+    explanation: "Question 1 extends the state's public records law to the Legislature and the governor's office. Election Day registration was Question 4, which also passed."
+  - question: "Question 9 was the only referendum on the Massachusetts ballot. What did a \"yes\" vote do?"
+    options:
+      - "Kept the 2024 firearms law in place"
+      - "Repealed the 2024 firearms law"
+      - "Sent the law back to the Legislature"
+    answer: 1
+    explanation: "Questions 1 through 8 proposed new laws. Question 9 asked voters about a law the Legislature had already passed, and \"yes\" kept it. It passed with about 67% of the vote."
+  - question: "How many votes does it take to override a presidential veto?"
+    options:
+      - "A simple majority in each chamber"
+      - "Three-fifths of the Senate"
+      - "Two-thirds of each chamber"
+    answer: 3
+    explanation: "Two-thirds of each chamber: 290 votes in the House and 67 in the Senate when every member votes. The new majorities are short of both, so an override would need Republican votes."
+draft: true

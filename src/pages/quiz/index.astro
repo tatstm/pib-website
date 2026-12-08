@@ -1,0 +1,44 @@
+---
+import Base from '../../layouts/Base.astro';
+import Section from '../../components/Section.astro';
+import { getQuizzes, plural } from '../../lib/content';
+import { shortDate, isoDate } from '../../lib/dates';
+import { href } from '../../lib/site';
+import { typo } from '../../lib/typo';
+
+const quizzes = await getQuizzes();
+const [latest] = quizzes;
+---
+
+<Base title="Quiz" description="Test yourself on the news with a short quiz from Milton's Public Issues Board." section="quiz">
+  <div class="wrap grid page-head">
+    <h1>News quiz</h1>
+    <p class="lede">A few questions on the news. Pick an answer and see straight away whether you were right, and why.</p>
+  </div>
+
+  {
+    !latest ? (
+      <Section title="Quizzes" short>
+        <p class="empty">The first quiz is on its way.</p>
+        <a class="link" href={href('/events/')}><span class="t">See events</span><span class="arrow" aria-hidden="true">→</span></a>
+      </Section>
+    ) : (
+      <Section title="Quizzes" short={quizzes.length < 4}>
+        <Fragment slot="fact">{plural(quizzes.length, 'quiz', 'quizzes')}, newest first</Fragment>
+        <ol class="archive">
+          {quizzes.map((z, i) => (
+            <li>
+              <article>
+                <time class="meta" datetime={isoDate(z.data.date)}>{shortDate(z.data.date)}</time>
+                <h3><a href={href(`/quiz/${z.id}/`)}>{typo(z.data.title)}</a></h3>
+                {i === 0 && <p class="tag tag--live">Latest quiz</p>}
+                {z.data.intro && <p class="heads">{typo(z.data.intro)}</p>}
+                <p class="meta count">{plural(z.data.questions.length, 'question')}</p>
+              </article>
+            </li>
+          ))}
+        </ol>
+      </Section>
+    )
+  }
+</Base>

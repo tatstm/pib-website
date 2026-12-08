@@ -1,0 +1,68 @@
+---
+import type { Quiz } from '../lib/content';
+import { href } from '../lib/site';
+import { typo } from '../lib/typo';
+
+/**
+ * The quiz works without any JavaScript. Each option is a radio button; CSS shows the
+ * verdict and explanation once a question is answered, and CSS counters keep the score.
+ * "Start again" is a plain form reset.
+ */
+interface Props {
+  quiz: Quiz;
+  heading?: 'h2' | 'h3';
+}
+const { quiz, heading: H = 'h2' } = Astro.props;
+const q = quiz.data;
+const total = q.questions.length;
+const nn = (i: number) => String(i + 1).padStart(2, '0');
+// "Every question has a checked option", spelled out: one :has() per question.
+const done = `#quiz-${quiz.id}` + q.questions.map((_, i) => `:has(input[name="q${i + 1}"]:checked)`).join('');
+const doneCss = `${done} .quiz-score .final{display:block}${done} .quiz-score .progress{display:none}`;
+const link = q.readMore && (/^https?:/.test(q.readMore.url) ? q.readMore.url : href(q.readMore.url));
+---
+
+<style set:html={doneCss} />
+<form class="quiz" id={`quiz-${quiz.id}`} aria-label={q.title}>
+  <ol class="quiz-qs">
+    {
+      q.questions.map((item, i) => (
+        <li class="quiz-q">
+          <fieldset>
+            <legend>
+              <span class="n">{nn(i)}<span class="vh"> of {total}.</span></span>
+              <H>{typo(item.question)}</H>
+            </legend>
+            <div class="quiz-opts">
+              {item.options.map((opt, j) => (
+                <label class="quiz-opt">
+                  <input type="radio" name={`q${i + 1}`} class={j + 1 === item.answer ? 'is-right' : 'is-wrong'} />
+                  <span class="box" aria-hidden="true" />
+                  <span class="txt">{typo(opt)}</span>
+                  <span class="mark mark--right">Correct answer</span>
+                  <span class="mark mark--yours">Your answer</span>
+                </label>
+              ))}
+            </div>
+            <div class="quiz-reveal">
+              <p class="verdict verdict--right">Correct.</p>
+              <p class="verdict verdict--wrong">Not quite. The answer is “{typo(item.options[item.answer - 1])}”.</p>
+              <p class="why">{typo(item.explanation)}</p>
+            </div>
+          </fieldset>
+        </li>
+      ))
+    }
+  </ol>
+  <div class="quiz-score">
+    <p class="progress"><span class="count-answered" /> of {total} answered</p>
+    <div class="final">
+      <p class="meta">Your score</p>
+      <p class="big"><span class="count-score" /> <span class="of">out of {total}</span></p>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn--line" type="reset">Start again</button>
+      {link && <a class="link" href={link}><span class="t">{typo(q.readMore!.label)}</span><span class="arrow" aria-hidden="true">→</span></a>}
+    </div>
+  </div>
+</form>
