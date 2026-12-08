@@ -111,6 +111,8 @@ const board = defineCollection({
         role: z.enum(BOARD_ROLES),
         classYear: z.number().int().optional(),
         focus: z.string().max(80, 'The focus line is 80 characters at most.').optional(),
+        /** Shown on the About page. Only for people who are happy to be contacted there. */
+        email: z.email('Use a full email address.').optional(),
         photo: image().optional(),
         photoAlt: z.string().optional(),
         order: z.number(),

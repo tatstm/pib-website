@@ -160,6 +160,7 @@ content:
         options: { values: [Co-Head, Board Member, Faculty Adviser] }
       - { name: classYear, label: Class year, type: number, description: Leave empty for the adviser. }
       - { name: focus, label: Focus (one line), type: string, description: 80 characters at most. }
+      - { name: email, label: Email (optional), type: string, description: Shown publicly on the About page. Only with the person's consent. }
       - { name: photo, label: Photo (optional), type: image, description: Only with the person's consent. Not shown on the site at the moment. }
       - { name: photoAlt, label: Photo alt text, type: string, description: Required with a photo. }
       - { name: order, label: Order, type: number, required: true, description: Lower numbers come first. }

@@ -59,7 +59,7 @@ The newest quiz is shown on the home page and at the top of the Quiz page. Reade
 
 ## Update the board (each September)
 
-Open **Board**. Add new members, and switch **On the board now** off for people who have left. Do not delete them. Add a name only with that person's consent. The About page lists names, roles and class years; it does not show portraits.
+Open **Board**. Add new members, and switch **On the board now** off for people who have left. Do not delete them. Add a name only with that person's consent. The About page lists names, roles and class years, plus an email address for anyone who has one filled in; it does not show portraits.
 
 ## Add photos (optional)
 
