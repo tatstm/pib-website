@@ -3,11 +3,9 @@ import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Section from '../components/Section.astro';
 import EventNext from '../components/EventNext.astro';
-import EventRow from '../components/EventRow.astro';
-import PostList from '../components/PostList.astro';
 import Pillars from '../components/Pillars.astro';
 import JoinBand from '../components/JoinBand.astro';
-import { getBriefs, getEvents, getPosts, getQuizzes, plural } from '../lib/content';
+import { getBriefs, getEvents, getPosts, getQuizzes, plural, SERIES_LABEL, POST_TYPE_LABEL, eventShortTitle } from '../lib/content';
 import { longDate, isoDate, eventMonth, eventDayNum, eventYear, eventDateTimeAttr } from '../lib/dates';
 import { site, href } from '../lib/site';
 import { photos } from '../lib/photos';
@@ -15,22 +13,36 @@ import { typo } from '../lib/typo';
 
 const [brief] = await getBriefs();
 const events = await getEvents();
-const upcoming = events.upcoming.slice(0, 2);
-const recent = events.past.slice(0, 2);
+const upcoming = events.upcoming.slice(0, 1);
+const recent = events.past.slice(0, upcoming.length > 0 ? 2 : 3);
 const allPosts = await getPosts();
 // Events and their recaps lead the page; the news (brief, quiz, other posts) follows.
-const recaps = allPosts.filter((p) => p.data.type === 'recap').slice(0, 3);
-const otherPosts = allPosts.filter((p) => p.data.type !== 'recap');
-const posts = otherPosts.slice(0, 4);
+const [leadRecap, ...restRecaps] = allPosts.filter((p) => p.data.type === 'recap');
+const moreRecaps = restRecaps.slice(0, 2);
+const posts = allPosts.filter((p) => p.data.type !== 'recap').slice(0, 3);
 const [quiz] = await getQuizzes();
 const photo = photos[0];
 
-// Brief: the first three items in full, the rest named in one line.
-const items = brief?.data.items.slice(0, 3) ?? [];
-const others = brief?.data.items.slice(3) ?? [];
 const sourceCount = brief?.data.items.reduce((n, i) => n + i.sources.length, 0) ?? 0;
 const briefUrl = brief && href(`/brief/${brief.id}/`);
-const next = events.upcoming[0];
+const hasEvents = upcoming.length > 0 || recent.length > 0;
+
+// The blocks sit side by side in two rows. Each row shares twelve columns between the blocks that exist.
+const widths = (keys: string[], shares: Record<string, number>) => {
+  const live = keys.filter(Boolean);
+  const total = live.reduce((n, k) => n + shares[k], 0);
+  let left = 12;
+  return Object.fromEntries(live.map((k, i) => {
+    const w = i === live.length - 1 ? left : Math.round((shares[k] / total) * 12);
+    left -= w;
+    return [k, `span-${w}`];
+  }));
+};
+const row1 = [hasEvents && 'events', leadRecap && 'recaps'].filter(Boolean) as string[];
+const row2 = [brief && 'brief', quiz && 'quiz', posts.length > 0 && 'posts'].filter(Boolean) as string[];
+const span: Record<string, string> = { ...widths(row1, { events: 7, recaps: 5 }), ...widths(row2, { brief: 5, quiz: 3, posts: 4 }) };
+for (const k of row1.length > 0 ? row1 : row2) span[k] += ' row-1';
+const blocks = [...row1, ...row2];
 const nn = (i: number) => String(i + 1).padStart(2, '0');
 ---
 
@@ -68,80 +80,122 @@ const nn = (i: number) => String(i + 1).padStart(2, '0');
   </section>
 
   {
-    (upcoming.length > 0 || recent.length > 0) && (
-      <Section title={upcoming.length > 0 ? 'Events' : 'Recent events'} id="events" linkLabel="All events" linkHref={href('/events/')}>
-        <Fragment slot="fact">
-          {next ? (
-            <Fragment>Next: <time datetime={eventDateTimeAttr(next.data.start)}>{eventMonth(next.data.start)} {eventDayNum(next.data.start)}, {eventYear(next.data.start)}</time></Fragment>
-          ) : (
-            <Fragment>{plural(events.past.length, 'event')} so far</Fragment>
-          )}
-        </Fragment>
-        {upcoming.map((event) => (event.data.poster ? <ol class="events"><li><EventRow event={event} live /></li></ol> : <EventNext event={event} />))}
-        {upcoming.length > 0 && recent.length > 0 && <h3 class="sub">Recent events</h3>}
-        {recent.length > 0 && <ol class="events">{recent.map((event) => <li><EventRow event={event} heading={upcoming.length > 0 ? 'h4' : 'h3'} /></li>)}</ol>}
-      </Section>
-    )
-  }
-
-  {
-    recaps.length > 0 && (
-      <Section title="Event recaps" id="recaps" linkLabel="All recaps" linkHref={href('/posts/type/recap/')}>
-        <Fragment slot="fact">What was said, for anyone who missed it</Fragment>
-        <PostList posts={recaps} />
-      </Section>
-    )
-  }
-
-  {
-    brief ? (
-      <Section title="This week’s brief" id="brief" linkLabel="All briefs" linkHref={href('/brief/')}>
-        <Fragment slot="fact">
-          <span class="nowrap line">Week of <time datetime={isoDate(brief.data.date)}>{longDate(brief.data.date)}</time></span>{' '}<span class="sep" aria-hidden="true">·</span>{' '}<span class="nowrap line">{plural(brief.data.items.length, 'item')} · {plural(sourceCount, 'source')}</span>
-        </Fragment>
-        <ol class="brief3">
-          {items.map((item, i) => (
-            <li>
-              <p class="top"><span class="n" aria-hidden="true">{nn(i)}</span>{item.category && <span class="tag">{item.category}</span>}</p>
-              <h3><a href={`${briefUrl}#item-${i + 1}`}>{typo(item.headline)}</a></h3>
-              <p class="sum">{typo(item.summary)}</p>
-              <p class="meta">{plural(item.sources.length, 'source')}</p>
-            </li>
-          ))}
-        </ol>
-        <div class="also">
-          {others.length > 0 && <p><span class="meta">Also in the full brief</span>{typo(others.map((o) => o.headline).join(' · '))}</p>}
-          <a class="btn" href={briefUrl}>Read the full brief<span class="arrow" aria-hidden="true">→</span></a>
+    blocks.length > 0 && (
+      <div class="bento-sec">
+        <div class="wrap bento">
+          {
+            hasEvents && (
+              <section class:list={['blk', 'blk--events', span.events]} id="events" aria-labelledby="h-events">
+                <header class="blk-head">
+                  <h2 id="h-events">Events</h2>
+                  <a class="link" href={href('/events/')}><span class="t">All events</span><span class="arrow" aria-hidden="true">→</span></a>
+                </header>
+                {upcoming.slice(0, 1).map((event) => <EventNext event={event} />)}
+                {
+                  recent.length > 0 && (
+                    <ol class="mini-events">
+                      {recent.map((event) => (
+                        <li>
+                          <article>
+                            {event.data.poster && <Image class="thumb" src={event.data.poster} alt="" width={112} densities={[1, 2]} />}
+                            <div>
+                              <p class="tag">{SERIES_LABEL[event.data.series]}</p>
+                              <h3><a href={href(`/events/${event.id}/`)}>{typo(eventShortTitle(event.data))}</a></h3>
+                              <p class="meta">
+                                <time datetime={eventDateTimeAttr(event.data.start)}>{eventMonth(event.data.start)} {eventDayNum(event.data.start)}, {eventYear(event.data.start)}</time>
+                                {event.data.speakers?.length === 1 && ` · ${event.data.speakers[0].name}`}
+                                {(event.data.speakers?.length ?? 0) > 1 && ` · ${plural(event.data.speakers!.length, 'speaker')}`}
+                              </p>
+                            </div>
+                          </article>
+                        </li>
+                      ))}
+                    </ol>
+                  )
+                }
+              </section>
+            )
+          }
+          {
+            leadRecap && (
+              <section class:list={['blk', 'blk--recaps', span.recaps]} id="recaps" aria-labelledby="h-recaps">
+                <header class="blk-head">
+                  <h2 id="h-recaps">Event recaps</h2>
+                  <a class="link" href={href('/posts/type/recap/')}><span class="t">All recaps</span><span class="arrow" aria-hidden="true">→</span></a>
+                </header>
+                <article class="recap-lead">
+                  {leadRecap.data.cover && <Image class="cover" src={leadRecap.data.cover} alt="" widths={[480, 720, 960]} sizes="(min-width: 58rem) 30vw, 100vw" />}
+                  <h3><a href={href(`/posts/${leadRecap.id}/`)}>{typo(leadRecap.data.title)}</a></h3>
+                  <p class="sum">{typo(leadRecap.data.summary)}</p>
+                  <p class="meta"><time datetime={isoDate(leadRecap.data.date)}>{longDate(leadRecap.data.date)}</time></p>
+                </article>
+                {
+                  moreRecaps.length > 0 && (
+                    <ol class="mini-posts">
+                      {moreRecaps.map((post) => (
+                        <li><h3><a href={href(`/posts/${post.id}/`)}>{typo(post.data.title)}</a></h3><p class="meta"><time datetime={isoDate(post.data.date)}>{longDate(post.data.date)}</time></p></li>
+                      ))}
+                    </ol>
+                  )
+                }
+              </section>
+            )
+          }
+          {
+            brief && (
+              <section class:list={['blk', 'blk--brief', span.brief]} id="brief" aria-labelledby="h-brief">
+                <header class="blk-head">
+                  <h2 id="h-brief">This week’s brief</h2>
+                  <a class="link" href={href('/brief/')}><span class="t">All briefs</span><span class="arrow" aria-hidden="true">→</span></a>
+                </header>
+                <p class="meta blk-fact">Week of <time datetime={isoDate(brief.data.date)}>{longDate(brief.data.date)}</time> · {plural(brief.data.items.length, 'item')} · {plural(sourceCount, 'source')}</p>
+                <ol class="mini-brief">
+                  {brief.data.items.map((item, i) => (
+                    <li>
+                      <span class="n" aria-hidden="true">{nn(i)}</span>
+                      <div>
+                        {item.category && <p class="tag">{item.category}</p>}
+                        <h3><a href={`${briefUrl}#item-${i + 1}`}>{typo(item.headline)}</a></h3>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+                <a class="btn" href={briefUrl}>Read the full brief<span class="arrow" aria-hidden="true">→</span></a>
+              </section>
+            )
+          }
+          {
+            quiz && (
+              <section class:list={['blk', 'blk--quiz', span.quiz]} id="quiz" aria-labelledby="h-quiz">
+                <p class="label">News quiz · {plural(quiz.data.questions.length, 'question')}</p>
+                <h2 id="h-quiz"><a href={href(`/quiz/${quiz.id}/`)}>{typo(quiz.data.title)}</a></h2>
+                <p class="sum">Pick an answer and see straight away whether you were right.</p>
+                <p class="first"><span>Question 1</span>{typo(quiz.data.questions[0].question)}</p>
+                <a class="btn btn--sun" href={href(`/quiz/${quiz.id}/`)}>Take the quiz<span class="arrow" aria-hidden="true">→</span></a>
+              </section>
+            )
+          }
+          {
+            posts.length > 0 && (
+              <section class:list={['blk', 'blk--posts', span.posts]} id="posts" aria-labelledby="h-posts">
+                <header class="blk-head">
+                  <h2 id="h-posts">Latest posts</h2>
+                  <a class="link" href={href('/posts/')}><span class="t">All posts</span><span class="arrow" aria-hidden="true">→</span></a>
+                </header>
+                <ol class="mini-posts">
+                  {posts.map((post) => (
+                    <li>
+                      <p class="tag">{POST_TYPE_LABEL[post.data.type]}</p>
+                      <h3><a href={href(`/posts/${post.id}/`)}>{typo(post.data.title)}</a></h3>
+                      <p class="meta">{typo(post.data.authors.join(', '))} · <time datetime={isoDate(post.data.date)}>{longDate(post.data.date)}</time></p>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )
+          }
         </div>
-      </Section>
-    ) : (
-      <Section title="Weekly Brief" id="brief" short>
-        <p class="empty">A short, sourced summary of the week’s news. The first brief is on its way.</p>
-      </Section>
-    )
-  }
-
-  {
-    quiz && (
-      <Section title="News quiz" id="quiz" linkLabel="All quizzes" linkHref={href('/quiz/')} short>
-        <Fragment slot="fact">{plural(quiz.data.questions.length, 'question')}</Fragment>
-        <div class="quiz-tease">
-          <div>
-            <h3><a href={href(`/quiz/${quiz.id}/`)}>{typo(quiz.data.title)}</a></h3>
-            {quiz.data.intro && <p class="sum">{typo(quiz.data.intro)}</p>}
-          </div>
-          <a class="btn" href={href(`/quiz/${quiz.id}/`)}>Take the quiz<span class="arrow" aria-hidden="true">→</span></a>
-        </div>
-      </Section>
-    )
-  }
-
-  {
-    posts.length > 0 && (
-      <Section title="Latest posts" id="posts" linkLabel="All posts" linkHref={href('/posts/')}>
-        <Fragment slot="fact">{plural(otherPosts.length, 'post')}</Fragment>
-        <PostList posts={posts} />
-      </Section>
+      </div>
     )
   }
 

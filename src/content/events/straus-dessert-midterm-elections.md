@@ -2,7 +2,7 @@
 title: "Straus Dessert: A conversation on the midterm elections"
 series: straus-dessert
 start: 2026-10-29T19:30
-location: "Location to be confirmed"
+location: "Straus Library"
 speakers:
   - name: Nicholas Stephanopoulos
     role: Harvard Law School

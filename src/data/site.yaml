@@ -16,4 +16,22 @@ footerLine: Student-run. Posts reflect their authors' views.
 #       alt: Students listening to a speaker at a Straus Dessert.
 #       caption: Straus Dessert, October 2026
 # An empty list (photos: []) shows no photos anywhere.
-photos: []
+photos:
+  - image: seminar-day-2026-students-speaker.jpg
+    alt: Students talking and laughing with a speaker after a Seminar Day session.
+    caption: "Seminar Day, April 2026. Photo courtesy of the Alumni Office"
+  - image: seminar-day-2026-discussion.jpg
+    alt: A speaker gesturing mid-sentence at a seminar table, with listeners behind her in front of bookshelves.
+    caption: "Seminar Day, April 2026. Photo courtesy of the Alumni Office"
+  - image: seminar-day-2026-classroom.jpg
+    alt: A speaker presenting slides to a full classroom of students.
+    caption: "Seminar Day, April 2026. Photo courtesy of the Alumni Office"
+  - image: seminar-day-2026-talk.jpg
+    alt: A speaker at a lectern, gesturing as she talks to an audience.
+    caption: "Seminar Day, April 2026. Photo courtesy of the Alumni Office"
+  - image: straus-dessert-2026-09-panel.jpg
+    alt: Six students standing together and smiling after a panel.
+    caption: "The first Straus Dessert of the year, September 2026"
+  - image: atlantic-festival-2026.jpg
+    alt: Three students standing in front of a large red letter A at The Atlantic Festival.
+    caption: "PIB students at The Atlantic Festival, September 2026"
