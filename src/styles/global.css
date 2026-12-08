@@ -348,6 +348,8 @@ a.tag:hover { color: var(--ink); text-decoration: underline; text-underline-offs
   .pillars .n { display: block; margin-bottom: 1.25rem; padding: 0; }
   .pillars + .standard { margin-top: 2.25rem; }
 }
+.group:first-child .sub { margin-top: 0; }
+.group .sub { border-bottom-color: var(--ink); }
 .names { display: grid; grid-template-columns: 1fr; column-gap: var(--col-gap); }
 .names li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.125rem 1rem; padding: 0.875rem 0 0.9375rem; border-bottom: 1px solid var(--line); }
 .names .name { font-size: var(--t-19); font-weight: 600; letter-spacing: -0.015em; line-height: 1.25; }

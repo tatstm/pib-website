@@ -9,10 +9,13 @@ import { site, href } from '../lib/site';
 import { photos } from '../lib/photos';
 import { typo } from '../lib/typo';
 
-// One list: students in their set order, then the faculty adviser, whose role label says who they are.
-const all = await getBoard();
-const isAdviser = (m: (typeof all)[number]) => m.data.role === 'Faculty Adviser';
-const board = [...all.filter((m) => !isAdviser(m)), ...all.filter(isAdviser)];
+// Three groups, each under its own heading. The heading says the role, so rows only show the class year.
+const board = await getBoard();
+const groups = [
+  { title: 'Co-heads', members: board.filter((m) => m.data.role === 'Co-Head') },
+  { title: 'Faculty adviser', members: board.filter((m) => m.data.role === 'Faculty Adviser') },
+  { title: 'Board members', members: board.filter((m) => m.data.role === 'Board Member') },
+].filter((g) => g.members.length > 0);
 ---
 
 <Base title="About" description="What the Public Issues Board does, and its neutrality and sourcing standard." section="about">
@@ -58,16 +61,21 @@ const board = [...all.filter((m) => !isAdviser(m)), ...all.filter(isAdviser)];
     board.length > 0 && (
       <Section title="The board">
         <Fragment slot="fact">{plural(board.length, 'member')}</Fragment>
-        <ul class="names">
-          {board.map((m) => (
-            <li>
-              <span class="name">{typo(m.data.name)}</span>
-              <span class="meta">{[m.data.role !== 'Board Member' && m.data.role, m.data.classYear && `Class of ${m.data.classYear}`].filter(Boolean).join(' · ')}</span>
-              {m.data.focus && <span class="focus">{typo(m.data.focus)}</span>}
-              {m.data.email && <a class="mail" href={`mailto:${m.data.email}`}>{m.data.email}</a>}
-            </li>
-          ))}
-        </ul>
+        {groups.map((g) => (
+          <div class="group">
+            <h3 class="sub">{g.title}</h3>
+            <ul class="names">
+              {g.members.map((m) => (
+                <li>
+                  <span class="name">{typo(m.data.name)}</span>
+                  {m.data.classYear && <span class="meta">Class of {m.data.classYear}</span>}
+                  {m.data.focus && <span class="focus">{typo(m.data.focus)}</span>}
+                  {m.data.email && <a class="mail" href={`mailto:${m.data.email}`}>{m.data.email}</a>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </Section>
     )
   }
