@@ -62,7 +62,13 @@ const toc = sections.length >= 3 ? [...sections, ...(sourceCount > 0 ? [{ label:
       </div>
       <div class="art-main">
         <Prose lead>
-          {p.cover && <Image src={p.cover} alt={p.coverAlt ?? ''} width={656} densities={[1, 2]} loading="eager" />}
+          {p.cover && !p.coverCredit && <Image src={p.cover} alt={p.coverAlt ?? ''} width={656} densities={[1, 2]} loading="eager" />}
+          {p.cover && p.coverCredit && (
+            <figure>
+              <Image src={p.cover} alt={p.coverAlt ?? ''} width={656} densities={[1, 2]} loading="eager" />
+              <figcaption>{p.coverCredit}</figcaption>
+            </figure>
+          )}
           <Content />
         </Prose>
         {p.sources && <SourceList sources={p.sources} />}

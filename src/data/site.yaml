@@ -19,6 +19,9 @@ footerLine: Student-run. Posts reflect their authors' views.
 #       caption: Straus Dessert, October 2026
 # An empty list (photos: []) shows no photos anywhere.
 photos:
+  - image: ai-environment-debate-2026-12-10.jpg
+    alt: Students seated and standing around a large round table in a book-lined classroom, one with a hand raised, during a discussion.
+    caption: "AI and the environment debate, December 2026. Photo by Jiner Huang"
   - image: seminar-day-2026-students-speaker.jpg
     alt: Students talking and laughing with a speaker after a Seminar Day session.
     caption: "Seminar Day, April 2026. Photo courtesy of the Alumni Office"

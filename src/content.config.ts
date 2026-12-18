@@ -70,6 +70,8 @@ const posts = defineCollection({
         authors: z.array(z.string().min(1)).min(1, 'A post needs at least one author.'),
         cover: image().optional(),
         coverAlt: z.string().optional(),
+        /** Who took the cover photo. Shown under it. */
+        coverCredit: z.string().optional(),
         event: slugRef.optional(),
         sources: z.array(source).optional(),
         draft: z.boolean().default(false),

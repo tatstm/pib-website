@@ -134,6 +134,7 @@ content:
       - { name: authors, label: Authors, type: string, required: true, list: { min: 1 }, description: First name and class year are enough. }
       - { name: cover, label: Cover image (optional), type: image }
       - { name: coverAlt, label: Cover alt text, type: string, description: Required with a cover image. }
+      - { name: coverCredit, label: Cover photo credit, type: string, required: false, description: "Shown under the cover, for example: Photo by Jiner Huang" }
       - name: event
         label: Event (required for a recap)
         type: reference
