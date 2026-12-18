@@ -27,10 +27,9 @@ Everything next year's board needs to keep the site running. Update this file wh
 
 1. Get adviser sign-off on a public site, the use of Milton's name, student names and photos, and the meme slot.
 2. Move the repo to the shared PIB GitHub organisation (Settings, Transfer ownership).
-3. In the repo's Settings, Secrets and variables, Actions, Variables: delete `PIB_SHOW_DRAFTS` or set it to `false`. Samples disappear and search engines may index the site.
+3. In the repo's Settings, Secrets and variables, Actions, Variables: delete `PIB_SHOW_DRAFTS` or set it to `false`. Drafts are hidden and search engines may index the site. This is the only switch left: the sample entries are gone.
 4. Fill in every `TODO` in Site settings.
 5. Custom domain on GitHub Pages: Settings, Pages, Custom domain. The site then builds for the domain root automatically. For another host, set the build command to `npm run build`, the output folder to `dist`, the `SITE_URL` variable to the domain, and call that host's deploy hook from the daily workflow.
-6. Delete the `[SAMPLE]` entries once real content exists.
 
 ## Safety net
 

@@ -69,7 +69,6 @@ sources:
     url: "https://history.house.gov/Institution/Presidential-Vetoes/Presidential-Vetoes/"
   - label: "Congressional Research Service R41745: Operations of the Department of Defense During a Lapse in Appropriations"
     url: "https://www.everycrsreport.com/reports/R41745.html"
-draft: true
 ---
 
 This explainer covers the two chambers of Congress, the Massachusetts ballot questions, and what the results mean for how laws get made. The election numbers come from race calls and unofficial counts reported by news organizations, including the Associated Press (AP), not from certified official results.

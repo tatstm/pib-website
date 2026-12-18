@@ -2,15 +2,18 @@
 import { Image } from 'astro:assets';
 import mark from '../assets/brand/pib-mark.png';
 import { site, href } from '../lib/site';
+import { getBriefs } from '../lib/content';
 
 interface Props {
   section?: string;
 }
 const { section } = Astro.props;
+// The Weekly Brief link appears once the first brief is published.
+const hasBriefs = (await getBriefs()).length > 0;
 const nav = [
   { id: 'events', label: 'Events', path: '/events/' },
   { id: 'posts', label: 'Posts', path: '/posts/' },
-  { id: 'brief', label: 'Weekly Brief', path: '/brief/' },
+  ...(hasBriefs ? [{ id: 'brief', label: 'Weekly Brief', path: '/brief/' }] : []),
   { id: 'quiz', label: 'Quiz', path: '/quiz/' },
   { id: 'about', label: 'About', path: '/about/' },
 ];

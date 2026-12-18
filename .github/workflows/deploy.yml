@@ -34,7 +34,7 @@ jobs:
         env:
           SITE_URL: ${{ steps.pages.outputs.origin }}
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
-          # Demo only: shows the [SAMPLE] drafts and marks the site noindex.
+          # While "true": drafts are shown and the site is marked noindex.
           # Set the repository variable PIB_SHOW_DRAFTS to "false" (or delete it) to go live.
           PIB_SHOW_DRAFTS: ${{ vars.PIB_SHOW_DRAFTS }}
       - uses: actions/upload-pages-artifact@v3

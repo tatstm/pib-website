@@ -47,13 +47,6 @@ const og = new URL(href('/og.png'), Astro.site);
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    {
-      isPreviewBuild && (
-        <aside class="preview-note" aria-label="Preview notice">
-          <p class="wrap"><b>Preview build.</b> Entries marked [SAMPLE] are placeholders and never appear on the real site.</p>
-        </aside>
-      )
-    }
     <SiteHeader section={section} />
     <main id="main">
       <slot />

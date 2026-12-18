@@ -3,6 +3,9 @@ import { Image } from 'astro:assets';
 import logo from '../assets/brand/pib-logo.png';
 import { site, href } from '../lib/site';
 import { typo } from '../lib/typo';
+import { getBriefs } from '../lib/content';
+
+const hasBriefs = (await getBriefs()).length > 0;
 
 const groups = [
   {
@@ -10,7 +13,7 @@ const groups = [
     links: [
       { label: 'Events', url: href('/events/') },
       { label: 'Posts', url: href('/posts/') },
-      { label: 'Weekly Brief', url: href('/brief/') },
+      ...(hasBriefs ? [{ label: 'Weekly Brief', url: href('/brief/') }] : []),
       { label: 'Quiz', url: href('/quiz/') },
     ],
   },
@@ -26,7 +29,7 @@ const groups = [
     title: 'Follow',
     links: [
       ...(site.instagramUrl ? [{ label: 'Instagram', url: site.instagramUrl, external: true }] : []),
-      { label: 'Brief RSS', url: href('/brief/rss.xml') },
+      ...(hasBriefs ? [{ label: 'Brief RSS', url: href('/brief/rss.xml') }] : []),
       { label: 'Posts RSS', url: href('/posts/rss.xml') },
     ],
   },

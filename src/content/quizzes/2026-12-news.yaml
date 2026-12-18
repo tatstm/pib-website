@@ -1,0 +1,48 @@
+title: "December news quiz"
+date: 2026-12-18
+intro: "Six quick questions on the news in the United States and around the world this month."
+questions:
+  - question: "On December 17, Congress overrode a presidential veto for the first time in President Trump's second term. What was the bill about?"
+    options:
+      - "Records from the Jeffrey Epstein case"
+      - "Funding for the Department of Education"
+      - "Air traffic safety"
+    answer: 1
+    explanation: "The bill lets Epstein's victims, members of Congress and state attorneys general sue the Justice Department over records it withheld. The House voted 415 to 5 and the Senate 98 to 1, according to NPR and NBC News. An override needs two-thirds of each chamber."
+  - question: "World leaders met for the G20 summit on December 14 and 15. Where was it held?"
+    options:
+      - "New York"
+      - "Washington, D.C."
+      - "The Miami area"
+      - "Los Angeles"
+    answer: 3
+    explanation: "The United States hosted this year's summit in Doral, Florida, just outside Miami. The G20 brings together the leaders of the world's largest economies once a year."
+  - question: "Russia and Ukraine began a large prisoner exchange in mid-December. How many prisoners of war did each side hand over in the first stage?"
+    options:
+      - "50"
+      - "200"
+      - "500"
+    answer: 3
+    explanation: "Each side returned 500 prisoners of war in the first stage, the Associated Press reported, with more exchanges planned. The deal was agreed at talks in Abu Dhabi in November."
+  - question: "The European Union fined which company a record 1.91 billion euros on December 17?"
+    options:
+      - "Meta"
+      - "TikTok"
+      - "Google"
+      - "X"
+    answer: 2
+    explanation: "The European Commission said TikTok broke the Digital Services Act by neglecting the harm its design does to users, especially minors. TikTok said it disagrees and will appeal."
+  - question: "Prime Minister Bart De Wever resigned on December 12 after budget talks broke down. Which country did he lead?"
+    options:
+      - "Belgium"
+      - "The Netherlands"
+      - "Denmark"
+    answer: 1
+    explanation: "De Wever led Belgium. His coalition could not agree on how to cut about 10 billion euros from the deficit, the Associated Press reported. The king asked the government to stay on as a caretaker."
+  - question: "Catalan separatist leader Carles Puigdemont returned home on December 12 after nine years abroad. Which country did he return to?"
+    options:
+      - "Italy"
+      - "Portugal"
+      - "Spain"
+    answer: 3
+    explanation: "Puigdemont flew from Brussels to Barcelona after Spain's Supreme Court applied an amnesty and closed the case against him, Al Jazeera and the Associated Press reported. He left Spain in 2017 after Catalonia's independence referendum."
